@@ -1,6 +1,7 @@
 "use client";
 
 import { useId } from "react";
+import Image from "next/image";
 
 /* ---------------------------------- Apple ---------------------------------- */
 
@@ -22,62 +23,16 @@ export function AppleGlyph({ className, ...props }) {
 /* --------------------------------- Folder ---------------------------------- */
 
 export function FolderArt({ className, ...props }) {
-  const rawId = useId();
-  const id = rawId.replace(/[:]/g, "");
-
   return (
-    <svg
-      aria-hidden="true"
-      focusable="false"
-      viewBox="0 0 64 54"
-      fill="none"
+    <Image
+      src="/assets/custom-folder-icon.png"
+      width={96}
+      height={96}
+      alt="Folder"
       className={className}
       {...props}
-    >
-      <defs>
-        <linearGradient id={`${id}-front`} x1="32" y1="20" x2="32" y2="50">
-          <stop offset="0" stopColor="#8fc2ff" />
-          <stop offset="0.38" stopColor="#71adff" />
-          <stop offset="1" stopColor="#6ba8fb" />
-        </linearGradient>
-        <linearGradient id={`${id}-back`} x1="32" y1="6" x2="32" y2="22">
-          <stop offset="0" stopColor="#2f84e8" />
-          <stop offset="1" stopColor="#4a9bf5" />
-        </linearGradient>
-      </defs>
-
-      <path
-        d="M4 14.5C4 9.8 7.8 6 12.5 6h13.9c2 0 3.9.8 5.2 2.2l2.8 3c.8.9 2 1.4 3.2 1.4H52c4.4 0 8 3.6 8 8v1.9H4v-8Z"
-        fill={`url(#${id}-back)`}
-      />
-      <path
-        d="M4 23.4h56c2.2 0 4 1.8 4 4V44c0 4.4-3.6 8-8 8H12c-4.4 0-8-3.6-8-8V27.4c0-2.2 1.8-4 4-4Z"
-        fill={`url(#${id}-front)`}
-      />
-      <path
-        d="M4 26.5c0-1.7 1.4-3.1 3.1-3.1h49.8c1.7 0 3.1 1.4 3.1 3.1v3.1H4v-3.1Z"
-        fill="#a9ceff"
-        fillOpacity="0.9"
-      />
-      <path
-        d="M5.5 33h53"
-        stroke="#ffffff"
-        strokeOpacity="0.32"
-        strokeWidth="1"
-        strokeLinecap="round"
-      />
-      <path
-        d="M5 43.5h54v.7c0 3.7-3 6.8-6.8 6.8H11.8C8 51 5 47.9 5 44.2v-.7Z"
-        fill="#4b90ed"
-        fillOpacity="0.22"
-      />
-      <path
-        d="M4 23.4h56c2.2 0 4 1.8 4 4V44c0 4.4-3.6 8-8 8H12c-4.4 0-8-3.6-8-8V27.4c0-2.2 1.8-4 4-4Z"
-        stroke="#2b6fc9"
-        strokeOpacity="0.14"
-        strokeWidth="1"
-      />
-    </svg>
+      draggable={false}
+    />
   );
 }
 
@@ -263,7 +218,14 @@ export function DockGlyph({ name, className }) {
       return (
         <GlyphFrame className={className} fill="none">
           <g>
-            <ellipse cx="12" cy="7" rx="1.8" ry="4.5" fill="#f3b93c" opacity="0.95" />
+            <ellipse
+              cx="12"
+              cy="7"
+              rx="1.8"
+              ry="4.5"
+              fill="#f3b93c"
+              opacity="0.95"
+            />
             <ellipse
               cx="12"
               cy="7"
@@ -302,7 +264,14 @@ export function DockGlyph({ name, className }) {
           stroke="currentColor"
           strokeWidth="1.4"
         >
-          <rect x="6.8" y="3.9" width="11.8" height="14.6" rx="2" opacity="0.55" />
+          <rect
+            x="6.8"
+            y="3.9"
+            width="11.8"
+            height="14.6"
+            rx="2"
+            opacity="0.55"
+          />
           <rect
             x="5.2"
             y="6.2"
@@ -321,7 +290,14 @@ export function DockGlyph({ name, className }) {
           stroke="currentColor"
           strokeWidth="1.4"
         >
-          <rect x="4.4" y="6.2" width="15.2" height="14" rx="2.6" fill="#ffffff" />
+          <rect
+            x="4.4"
+            y="6.2"
+            width="15.2"
+            height="14"
+            rx="2.6"
+            fill="#ffffff"
+          />
           <path
             d="M7 6.2h10a2.6 2.6 0 0 1 2.6 2.6v1.6H4.4V8.8A2.6 2.6 0 0 1 7 6.2Z"
             fill="#ee4a42"
@@ -338,22 +314,65 @@ export function DockGlyph({ name, className }) {
           stroke="currentColor"
           strokeWidth="1.4"
         >
-          <rect x="5.2" y="4.5" width="13.6" height="15" rx="2.2" fill="#ffffff" />
+          <rect
+            x="5.2"
+            y="4.5"
+            width="13.6"
+            height="15"
+            rx="2.2"
+            fill="#ffffff"
+          />
           <path d="M5.2 8.4h13.6" />
-          <circle cx="8.5" cy="11.5" r="0.8" fill="currentColor" stroke="none" />
+          <circle
+            cx="8.5"
+            cy="11.5"
+            r="0.8"
+            fill="currentColor"
+            stroke="none"
+          />
           <path d="M11 11.5h4.5" strokeWidth="1.2" />
-          <circle cx="8.5" cy="14.5" r="0.8" fill="currentColor" stroke="none" />
+          <circle
+            cx="8.5"
+            cy="14.5"
+            r="0.8"
+            fill="currentColor"
+            stroke="none"
+          />
           <path d="M11 14.5h4.5" strokeWidth="1.2" />
-          <circle cx="8.5" cy="17.5" r="0.8" fill="currentColor" stroke="none" />
+          <circle
+            cx="8.5"
+            cy="17.5"
+            r="0.8"
+            fill="currentColor"
+            stroke="none"
+          />
           <path d="M11 17.5h2.5" strokeWidth="1.2" />
         </GlyphFrame>
       );
     case "music":
       return (
-        <GlyphFrame className={className} stroke="currentColor" strokeWidth="1.6">
+        <GlyphFrame
+          className={className}
+          stroke="currentColor"
+          strokeWidth="1.6"
+        >
           <path d="M10.2 15.5V7.7l7.1-1.6v7.8" />
-          <ellipse cx="8" cy="16" rx="2.3" ry="1.9" fill="currentColor" stroke="none" />
-          <ellipse cx="15.1" cy="14.5" rx="2.3" ry="1.9" fill="currentColor" stroke="none" />
+          <ellipse
+            cx="8"
+            cy="16"
+            rx="2.3"
+            ry="1.9"
+            fill="currentColor"
+            stroke="none"
+          />
+          <ellipse
+            cx="15.1"
+            cy="14.5"
+            rx="2.3"
+            ry="1.9"
+            fill="currentColor"
+            stroke="none"
+          />
         </GlyphFrame>
       );
     case "projects":
@@ -389,7 +408,10 @@ export function DockGlyph({ name, className }) {
           strokeWidth="1.4"
         >
           <path d="M7 8.4h10l-.9 9.8c-.1 1-.9 1.8-1.9 1.8H9.8c-1 0-1.8-.8-1.9-1.8L7 8.4Z" />
-          <path d="M5.4 8.4h13.2M9.3 6.2h5.4M9.5 11.3v5.8M12 11.3v5.8M14.5 11.3v5.8" strokeWidth="1.2" />
+          <path
+            d="M5.4 8.4h13.2M9.3 6.2h5.4M9.5 11.3v5.8M12 11.3v5.8M14.5 11.3v5.8"
+            strokeWidth="1.2"
+          />
         </GlyphFrame>
       );
     default:

@@ -204,7 +204,7 @@ export function MenuBar({ onOpen, onTrash }) {
             className={iconButtonClass}
             onClick={() =>
               toast("Battery at 87%", {
-                description: "Enough for one more redesign.",
+                description: "Plenty of charge left for browsing.",
               })
             }
           >
@@ -219,7 +219,7 @@ export function MenuBar({ onOpen, onTrash }) {
               setWifi(next);
               toast(next ? "Wi‑Fi is on" : "Wi‑Fi is off", {
                 description: next
-                  ? "Connected to studio-guest. The password is on a sticky note."
+                  ? "Connected. You’re browsing the portfolio."
                   : "The internet will be back after lunch.",
               });
             }}

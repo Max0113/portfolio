@@ -23,9 +23,9 @@ const playfair = Playfair_Display({
 });
 
 export const metadata = {
-  title: "Inika Jhamvar — Product Designer",
+  title: "Younes Amzil — Software Development Student",
   description:
-    "A small macOS-inspired portfolio. Move the sticky note, check off the list, and open a folder or two.",
+    "The macOS-inspired portfolio of Younes Amzil, a software development student at ESTA looking for a two-month end-of-studies internship.",
 };
 
 export const viewport = {

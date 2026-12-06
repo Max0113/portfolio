@@ -1,31 +1,35 @@
 export const profile = {
-  name: "younes amzil",
-  firstName: "younes",
-  role: "Full stack developer",
-  email: "hello@inika.design",
-  location: "Morocco",
-  availability: "Open to internships",
+  name: "Younes Amzil",
+  firstName: "Younes",
+  role: "Software Development Student",
+  email: "amzilyouness2020@gmail.com",
+  phone: "+212770679499",
+  location: "Tikiouine F-101",
+  availability: "Looking for a 2-month end-of-studies internship",
   intro:
-    "I design calm, useful products for people who have better things to do than think about the interface. Currently focused on small teams with big opinions.",
-  bio: "Full stack developer with a soft spot for clean code, scalable architectures, and building products that make a difference. I have spent the last few years moving between startups and established companies — usually with a coffee mug close by.",
-  principles: [
-    "Clarity is kindness.",
-    "Motion should explain, not perform.",
-    "The best detail is the one someone notices on the second visit.",
+    "Second-year software development student at ESTA, looking for a two-month end-of-studies internship.",
+  bio: "My program focuses on software design and development. My toolkit includes React, Next.js, JavaScript, Node.js, Laravel, and WordPress, plus Figma, Photoshop, and After Effects.",
+  languages: [
+    { label: "Arabic", level: "Native" },
+    { label: "French", level: "Intermediate" },
+    { label: "English", level: "Intermediate" },
   ],
   socials: [
-    { label: "Read.cv", href: "https://read.cv" },
-    { label: "Are.na", href: "https://www.are.na" },
+    { label: "GitHub", href: "https://github.com/Max0113" },
   ],
 };
 
 export const todos = [
-  { id: "ux-job", label: "Land my dream UX job", done: false },
+  {
+    id: "internship",
+    label: "Land a software development internship",
+    done: false,
+  },
   { id: "water", label: "Drink water", done: true },
   { id: "move-us", label: "Move to the US", done: true },
   {
-    id: "grad-school",
-    label: "Finish grad school without losing my mind",
+    id: "esta",
+    label: "Finish my second year at ESTA",
     done: false,
   },
   { id: "playlist", label: "Build that banger spotify playlist", done: false },
@@ -36,135 +40,126 @@ export const todos = [
 
 export const projects = [
   {
-    id: "simplingo",
-    number: "Project 02",
-    name: "Simplingo",
-    label: "Project 02 (Simplingo)",
-    summary: "A daily language app that makes practice feel like play.",
-    overview:
-      "Simplingo trades streak anxiety for small, repeatable wins. I rebuilt the core loop around a single five-minute session, then designed the progress, reminder, and reward systems that help people come back tomorrow.",
-    role: "Product Designer",
-    year: "2025",
-    duration: "12 weeks",
-    team: "Solo designer, 2 engineers",
-    tags: ["Product design", "Interaction", "Prototyping"],
-    highlights: [
-      "Rebuilt onboarding around one five-minute daily session.",
-      "Designed a progress system that rewards returning, not perfection.",
-      "Shipped 30+ screens and a lightweight component library.",
-    ],
-  },
-  {
-    id: "absolutmess",
+    id: "huddle",
     number: "Project 01",
-    name: "AbsolutMess",
-    label: "Project 01 (AbsolutMess)",
-    summary: "An identity for a studio that refuses to tidy up.",
+    name: "Huddle",
+    label: "Project 01 (Huddle)",
+    summary: "2D meeting platform.",
     overview:
-      "A brand and portfolio concept for an independent creative studio. The system embraces the evidence of making — loose sketches, half-finished thoughts, and a type scale that behaves just well enough to be useful.",
-    role: "Brand & Product Designer",
-    year: "2024",
-    duration: "8 weeks",
-    team: "Solo designer",
-    tags: ["Brand", "Art direction", "Web"],
-    highlights: [
-      "Built a flexible identity from scanned studio scraps.",
-      "Designed the site as a stack of working notes, not a gallery.",
-      "Delivered a 40-component design system and motion kit.",
+      "A 2D meeting platform, currently in progress. The source code is available on GitHub.",
+    year: "2026 — Present",
+    links: [
+      {
+        label: "GitHub",
+        href: "https://github.com/yas-devp/huddle.git",
+      },
     ],
   },
   {
-    id: "leafpress",
+    id: "school",
+    number: "Project 02",
+    name: "School.",
+    label: "Project 02 (School.)",
+    summary: "School management app.",
+    overview:
+      "A school management app built between 2025 and 2026. The source code is available on GitHub.",
+    year: "2025 — 2026",
+    links: [
+      {
+        label: "GitHub",
+        href: "https://github.com/max0113/full-app-school-management.git",
+      },
+    ],
+  },
+  {
+    id: "videoeditor",
     number: "Project 03",
-    name: "Leafpress",
-    label: "Project 03 (Leafpress)",
-    summary: "A reading-first home for independent writers.",
+    name: "VideoEditor",
+    label: "Project 03 (VideoEditor)",
+    summary: "Portfolio video editing.",
     overview:
-      "Leafpress gives small magazines and essayists a calm place to publish. I worked on the reading experience, the writer's workspace, and a subscription flow that respects both sides of the table.",
-    role: "Senior Product Designer",
-    year: "2024",
-    duration: "6 months",
-    team: "2 designers, 4 engineers",
-    tags: ["Editorial", "Design systems", "Research"],
-    highlights: [
-      "Redesigned reading mode after 14 research sessions.",
-      "Simplified writer onboarding from 9 steps to 3.",
-      "Created an editorial design system shared across 4 publications.",
+      "A video editing portfolio built between 2024 and 2025, with a live site and source code on GitHub.",
+    year: "2024 — 2025",
+    links: [
+      {
+        label: "Live site",
+        href: "https://video-editing-blush.vercel.app",
+      },
+      {
+        label: "GitHub",
+        href: "https://github.com/max0113/videoediting.git",
+      },
     ],
   },
   {
-    id: "amazon",
+    id: "gamingboi",
     number: "Project 04",
-    name: "Amazon",
-    label: "Project 04 (Amazon)",
-    summary: "Reimagining the post-purchase experience.",
+    name: "GamingBoi",
+    label: "Project 04 (GamingBoi)",
+    summary: "Game Information Store.",
     overview:
-      "A speculative end-to-end study of what happens after you hit buy. The goal was simple: tell people what they need to know, when they need to know it, without turning delivery into another feed to check.",
-    role: "Experience Designer",
-    year: "2023",
-    duration: "10 weeks",
-    team: "Solo concept project",
-    tags: ["Service design", "Concept", "Mobile"],
-    highlights: [
-      "Mapped the emotional arc of a delivery, not just the logistics.",
-      "Designed a single, glanceable delivery surface.",
-      "Prototyped calm notifications for delays and returns.",
+      "A game information store built between 2023 and 2024, with a live site and source code on GitHub.",
+    year: "2023 — 2024",
+    links: [
+      {
+        label: "Live site",
+        href: "https://game-app-one-self.vercel.app",
+      },
+      {
+        label: "GitHub",
+        href: "https://github.com/max0113/game_app.git",
+      },
     ],
   },
 ];
 
 export const experience = [
   {
-    role: "Product Designer",
-    company: "Simplingo",
-    period: "2023 — Present",
-    location: "Remote",
+    role: "Web Developer Intern",
+    company: "Illumination Digitale",
+    period: "Jun 2026 — Jul 2026",
+    location: "1-month internship",
     points: [
-      "Own the end-to-end product design of the daily learning loop.",
-      "Partner with engineering to ship and measure every iteration.",
-      "Maintain the practice's design system and motion language.",
-    ],
-  },
-  {
-    role: "UX Designer",
-    company: "AbsolutMess",
-    period: "2021 — 2023",
-    location: "New York, NY",
-    points: [
-      "Designed brand-led product experiences for small creative teams.",
-      "Led research, prototypes, and design reviews from kickoff to launch.",
-    ],
-  },
-  {
-    role: "Design Intern",
-    company: "Leafpress",
-    period: "2020 — 2021",
-    location: "Remote",
-    points: [
-      "Supported editorial product work and the first design system.",
-      "Built interactive prototypes for reader and writer research.",
+      "Designed the Figma mockup and developed the full WordPress site for Clinique Cheikh Maelainin (services, medical team, appointment booking).",
+      "Built a custom theme for the medical sector that matched the mockup and works across mobile, tablet, and desktop.",
+      "Optimized SEO and page-load speed.",
     ],
   },
 ];
 
 export const education = [
   {
-    school: "School of Visual Arts",
-    degree: "BFA, Interaction Design",
-    period: "2016 — 2020",
-    note: "Thesis on calm software and the attention economy.",
+    school: "École Supérieure de Technologie (ESTA)",
+    degree: "Software Design and Development",
+    period: "2024 — Present",
+    note: "Second year",
+  },
+  {
+    school: "Lycée Elalamal",
+    degree: "Baccalauréat — Science physique",
+    period: "2023 — 2024",
+    note: "Mention bien",
   },
 ];
 
+export const activities = [
+  { period: "2015/2016", label: "Club — Théâtre Dar Al Hay" },
+  { period: "2018/2020", label: "Club — Football Hassania Tikiouine" },
+];
+
 export const skills = [
-  "Product strategy",
-  "Interaction design",
-  "Design systems",
-  "Prototyping",
-  "User research",
-  "Motion design",
-  "Figma",
-  "GSAP",
+  "GitHub",
+  "Next.js",
+  "JavaScript",
+  "MySQL",
+  "React",
+  "Tailwind CSS",
+  "Node.js",
+  "Linux",
+  "Laravel",
+  "Adobe Photoshop",
+  "Adobe After Effects",
+  "WordPress",
 ];
 
 export const apps = [

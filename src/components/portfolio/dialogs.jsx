@@ -8,6 +8,7 @@ import {
   CopyIcon,
   FolderOpenIcon,
   MailIcon,
+  PhoneIcon,
   SearchIcon,
 } from "lucide-react";
 
@@ -45,7 +46,15 @@ import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { copyEmail, mailtoHref } from "./actions";
-import { education, experience, profile, projects, skills, apps } from "./data";
+import {
+  activities,
+  apps,
+  education,
+  experience,
+  profile,
+  projects,
+  skills,
+} from "./data";
 import { DockTile } from "./dock-tile";
 import { FolderArt, PdfArt, TrashArt } from "./macos-art";
 
@@ -78,7 +87,7 @@ export function AboutDialog({ open, onOpenChange }) {
             <div className="flex items-center gap-3">
               <Avatar className="size-12">
                 <AvatarFallback className="bg-mac-sticky font-serif text-lg text-mac-ink italic">
-                  IJ
+                  YA
                 </AvatarFallback>
               </Avatar>
               <div className="grid gap-0.5">
@@ -104,16 +113,19 @@ export function AboutDialog({ open, onOpenChange }) {
 
             <div>
               <p className="text-[10.5px] font-medium tracking-[0.13em] text-muted-foreground uppercase">
-                Things I believe
+                Languages
               </p>
               <ul className="mt-2 grid gap-2">
-                {profile.principles.map((principle) => (
+                {profile.languages.map((language) => (
                   <li
-                    key={principle}
-                    className="flex gap-2.5 text-[13px] leading-snug text-mac-ink/85"
+                    key={language.label}
+                    className="flex items-baseline gap-2.5 text-[13px] leading-snug text-mac-ink/85"
                   >
                     <span className="mt-[6px] size-1.5 shrink-0 rounded-full bg-mac-folder" />
-                    {principle}
+                    <span>{language.label}</span>
+                    <span className="ml-auto text-[11.5px] text-muted-foreground">
+                      {language.level}
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -122,7 +134,7 @@ export function AboutDialog({ open, onOpenChange }) {
             <div className="flex flex-wrap gap-1.5">
               <Badge variant="secondary">{profile.availability}</Badge>
               <Badge variant="outline">{profile.role}</Badge>
-              <Badge variant="outline">New York, NY</Badge>
+              <Badge variant="outline">{profile.location}</Badge>
             </div>
           </div>
         </div>
@@ -193,8 +205,8 @@ export function ProjectDialog({
               <TabsTrigger value="overview" className="flex-1">
                 Overview
               </TabsTrigger>
-              <TabsTrigger value="highlights" className="flex-1">
-                What I did
+              <TabsTrigger value="links" className="flex-1">
+                Links
               </TabsTrigger>
             </TabsList>
 
@@ -204,39 +216,39 @@ export function ProjectDialog({
                   {project.overview}
                 </p>
 
-                <dl className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-lg border bg-border sm:grid-cols-4">
-                  <Detail label="Role" value={project.role} />
+                <dl className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-lg border bg-border">
                   <Detail label="Year" value={project.year} />
-                  <Detail label="Timeline" value={project.duration} />
-                  <Detail label="Team" value={project.team} />
+                  <Detail
+                    label="Links"
+                    value={project.links.map((link) => link.label).join(" · ")}
+                  />
                 </dl>
-
-                <div className="mt-4 flex flex-wrap gap-1.5">
-                  {project.tags.map((tag) => (
-                    <Badge key={tag} variant="secondary">
-                      {tag}
-                    </Badge>
-                  ))}
-                </div>
               </TabsContent>
 
-              <TabsContent value="highlights" className="pt-4 pb-1 pe-3">
-                <ol className="grid gap-3">
-                  {project.highlights.map((highlight, index) => (
-                    <li key={highlight} className="flex gap-3">
-                      <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-mac-folder/15 text-[10.5px] font-medium text-mac-folder-deep tabular-nums">
-                        {String(index + 1).padStart(2, "0")}
-                      </span>
-                      <p className="text-[13.5px] leading-relaxed text-mac-ink/85">
-                        {highlight}
-                      </p>
-                    </li>
+              <TabsContent value="links" className="pt-4 pb-1 pe-3">
+                <div className="grid gap-2">
+                  {project.links.map((link) => (
+                    <Button
+                      key={link.href}
+                      variant="outline"
+                      className="w-full justify-between"
+                      nativeButton={false}
+                      render={
+                        <a
+                          href={link.href}
+                          target="_blank"
+                          rel="noreferrer noopener"
+                        />
+                      }
+                    >
+                      {link.label}
+                      <ArrowUpRightIcon data-icon="inline-end" />
+                    </Button>
                   ))}
-                </ol>
+                </div>
 
-                <p className="mt-4 rounded-lg bg-mac-sticky/45 px-3.5 py-2.5 text-[12.5px] leading-relaxed text-mac-ink/75">
-                  Built with an unreasonable number of sticky notes and a very
-                  patient engineering partner.
+                <p className="mt-4 rounded-lg bg-mac-folder/10 px-3.5 py-2.5 text-[12.5px] leading-relaxed text-mac-ink/75">
+                  Project links open in a new tab.
                 </p>
               </TabsContent>
             </div>
@@ -342,32 +354,48 @@ export function ResumeDialog({ open, onOpenChange }) {
               </TabsContent>
 
               <TabsContent value="education" className="pt-4 pb-1 pe-4">
-                {education.map((item) => (
-                  <div
-                    key={item.school}
-                    className="rounded-lg border bg-muted/25 px-4 py-3.5"
-                  >
-                    <div className="flex flex-wrap items-baseline justify-between gap-x-3">
-                      <p className="text-[13.5px] font-medium text-mac-ink">
-                        {item.school}
+                <div className="grid gap-3">
+                  {education.map((item) => (
+                    <div
+                      key={item.school}
+                      className="rounded-lg border bg-muted/25 px-4 py-3.5"
+                    >
+                      <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+                        <p className="text-[13.5px] font-medium text-mac-ink">
+                          {item.school}
+                        </p>
+                        <span className="text-[11px] text-muted-foreground tabular-nums">
+                          {item.period}
+                        </span>
+                      </div>
+                      <p className="text-[12px] text-muted-foreground">
+                        {item.degree}
                       </p>
-                      <span className="text-[11px] text-muted-foreground tabular-nums">
-                        {item.period}
-                      </span>
+                      <p className="mt-2 text-[12.5px] leading-relaxed text-mac-ink/75">
+                        {item.note}
+                      </p>
                     </div>
-                    <p className="text-[12px] text-muted-foreground">
-                      {item.degree}
-                    </p>
-                    <p className="mt-2 text-[12.5px] leading-relaxed text-mac-ink/75">
-                      {item.note}
-                    </p>
-                  </div>
-                ))}
+                  ))}
+                </div>
 
-                <p className="mt-4 text-[12.5px] leading-relaxed text-muted-foreground">
-                  Also: a decade of self-taught detours through front-end, type
-                  design, and making pasta from scratch.
-                </p>
+                <div className="mt-5">
+                  <p className="text-[10.5px] font-medium tracking-[0.13em] text-muted-foreground uppercase">
+                    Leadership &amp; Activities
+                  </p>
+                  <ul className="mt-2 grid gap-2">
+                    {activities.map((activity) => (
+                      <li
+                        key={activity.label}
+                        className="flex items-baseline justify-between gap-3 text-[12.5px] leading-relaxed text-mac-ink/80"
+                      >
+                        <span>{activity.label}</span>
+                        <span className="shrink-0 text-[11px] text-muted-foreground tabular-nums">
+                          {activity.period}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </TabsContent>
 
               <TabsContent value="skills" className="pt-4 pb-1 pe-4">
@@ -379,15 +407,23 @@ export function ResumeDialog({ open, onOpenChange }) {
                   ))}
                 </div>
                 <div className="mt-4 rounded-lg bg-mac-folder/10 px-4 py-3">
-                  <p className="text-[12.5px] leading-relaxed text-mac-ink/80">
-                    I like the messy middle: research that changes the brief,
-                    systems that survive contact with engineers, and motion that
-                    makes a product feel a little more alive.
+                  <p className="text-[10.5px] font-medium tracking-[0.13em] text-muted-foreground uppercase">
+                    Languages
                   </p>
+                  <ul className="mt-2 grid gap-1.5">
+                    {profile.languages.map((language) => (
+                      <li
+                        key={language.label}
+                        className="flex items-baseline justify-between gap-3 text-[12.5px] leading-relaxed text-mac-ink/80"
+                      >
+                        <span>{language.label}</span>
+                        <span className="text-[11px] text-muted-foreground">
+                          {language.level}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-                <p className="mt-3 text-[11.5px] text-muted-foreground">
-                  References available on request. So is the pasta recipe.
-                </p>
               </TabsContent>
             </div>
           </Tabs>
@@ -425,10 +461,7 @@ export function ContactDialog({ open, onOpenChange }) {
             <DialogTitle className="text-xl tracking-[-0.015em]">
               Say hello
             </DialogTitle>
-            <DialogDescription>
-              {profile.availability}. I reply to every thoughtful note — usually
-              with a question back.
-            </DialogDescription>
+            <DialogDescription>{profile.availability}.</DialogDescription>
           </DialogHeader>
 
           <div className="mt-4 grid gap-2">
@@ -451,12 +484,30 @@ export function ContactDialog({ open, onOpenChange }) {
               <CopyIcon className="ml-auto size-3.5 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground" />
             </button>
 
-            <div className="grid grid-cols-2 gap-2">
+            <a
+              href={`tel:${profile.phone}`}
+              className="group flex items-center gap-3 rounded-lg border bg-muted/25 p-3 text-left transition-colors hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-mac-blue/30 focus-visible:outline-none"
+            >
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-mac-folder/15 text-mac-folder-deep">
+                <PhoneIcon className="size-4" />
+              </span>
+              <span className="min-w-0">
+                <span className="block truncate text-[13px] font-medium text-mac-ink">
+                  {profile.phone}
+                </span>
+                <span className="block text-[11px] text-muted-foreground">
+                  Click to call
+                </span>
+              </span>
+              <PhoneIcon className="ml-auto size-3.5 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground" />
+            </a>
+
+            <div className="grid gap-2">
               {profile.socials.map((social) => (
                 <Button
                   key={social.label}
                   variant="outline"
-                  className="justify-between"
+                  className="w-full justify-between"
                   nativeButton={false}
                   render={
                     <a
@@ -474,9 +525,7 @@ export function ContactDialog({ open, onOpenChange }) {
           </div>
 
           <div className="mt-4 rounded-lg bg-mac-sticky/55 px-3.5 py-3 text-[12.5px] leading-relaxed text-mac-ink/80">
-            Currently in {profile.location}. Open to full-time product design
-            roles, especially on small teams with big opinions. Best reached by
-            email — carrier pigeon loses to spam filters.
+            Based in {profile.location}. Best reached by email or phone.
           </div>
         </div>
 
@@ -488,7 +537,7 @@ export function ContactDialog({ open, onOpenChange }) {
           <Button
             size="sm"
             nativeButton={false}
-            render={<a href={mailtoHref("Hello Inika")} />}
+            render={<a href={mailtoHref("Hello Younes")} />}
           >
             Write an email
             <ArrowUpRightIcon data-icon="inline-end" />
@@ -513,7 +562,7 @@ export function ProjectsDialog({ open, onOpenChange, onOpenProject }) {
               Projects
             </DialogTitle>
             <DialogDescription>
-              Four folders, four stories. Pick one, or let the dock decide.
+              Four folders, four projects. Pick one, or let the dock decide.
             </DialogDescription>
           </DialogHeader>
         </div>
@@ -545,13 +594,13 @@ export function ProjectsDialog({ open, onOpenChange, onOpenProject }) {
                   </CardHeader>
                   <CardContent>
                     <div className="flex flex-wrap gap-1">
-                      {project.tags.slice(0, 2).map((tag) => (
+                      {project.links.map((link) => (
                         <Badge
-                          key={tag}
+                          key={link.href}
                           variant="secondary"
                           className="h-[18px] text-[10px]"
                         >
-                          {tag}
+                          {link.label}
                         </Badge>
                       ))}
                     </div>
@@ -563,7 +612,7 @@ export function ProjectsDialog({ open, onOpenChange, onOpenProject }) {
         </div>
 
         <div className="flex items-center justify-between border-t bg-muted/40 px-6 py-3 text-[11px] text-muted-foreground">
-          <span>4 folders · 2023–2025</span>
+          <span>4 folders · 2023–2026</span>
           <span className="hidden sm:inline">Click a folder to open it</span>
         </div>
       </DialogContent>
@@ -657,9 +706,9 @@ export function TrashDialog({ open, onOpenChange }) {
           </AlertDialogMedia>
           <AlertDialogTitle>Don’t look in there.</AlertDialogTitle>
           <AlertDialogDescription>
-            It’s mostly 47 unfinished Figma files, three font licences, and a
-            2022 version of this portfolio. Emptying it is technically possible.
-            Emotionally, it’s a lot.
+            It’s mostly old drafts, screenshots, and an earlier version of this
+            portfolio. Emptying it is technically possible. Emotionally, it’s a
+            lot.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

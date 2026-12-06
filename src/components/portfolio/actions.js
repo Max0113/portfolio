@@ -30,7 +30,7 @@ export async function copyEmail() {
   }
 }
 
-export function mailtoHref(subject = "Hello Inika") {
+export function mailtoHref(subject = "Hello Younes") {
   return `mailto:${profile.email}?subject=${encodeURIComponent(subject)}`;
 }
 
@@ -43,6 +43,6 @@ export function nowPlayingToast() {
 
 export function nudgePhotoToast() {
   toast.info("Camera roll is empty", {
-    description: "Every photo is a Figma file in a trench coat.",
+    description: "Every photo is a project screenshot in a trench coat.",
   });
 }
