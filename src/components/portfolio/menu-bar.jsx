@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore, useState } from "react";
+import { useMemo, useSyncExternalStore, useState } from "react";
 import { toast } from "sonner";
 import {
   BatteryFullIcon,
@@ -29,19 +29,9 @@ import {
   MenubarTrigger,
 } from "@/components/ui/menubar";
 import { copyEmail } from "./actions";
+import { useLanguage } from "./i18n";
 import { AppleGlyph } from "./macos-art";
-import { profile } from "./data";
-
-const dateFormatter = new Intl.DateTimeFormat("en-US", {
-  weekday: "long",
-  month: "short",
-  day: "numeric",
-});
-
-const timeFormatter = new Intl.DateTimeFormat("en-US", {
-  hour: "numeric",
-  minute: "2-digit",
-});
+import { LanguageMenu, ThemeMenu } from "./preferences";
 
 let clockNow = null;
 let clockTimer = null;
@@ -84,29 +74,47 @@ function useClock() {
 }
 
 const barButtonClass =
-  "inline-flex h-[22px] items-center rounded-[5px] px-2 text-[13px] font-normal leading-none text-mac-ink transition-colors hover:bg-black/[0.055] focus-visible:ring-2 focus-visible:ring-mac-blue/40 focus-visible:outline-none";
+  "inline-flex h-[22px] items-center rounded-[5px] px-2 text-[13px] font-normal leading-none text-mac-ink transition-colors hover:bg-black/[0.055] focus-visible:ring-2 focus-visible:ring-mac-blue/40 focus-visible:outline-none dark:hover:bg-white/10";
 
 const iconButtonClass =
-  "inline-flex size-6 items-center justify-center rounded-[5px] text-mac-ink/90 transition-colors hover:bg-black/[0.055] focus-visible:ring-2 focus-visible:ring-mac-blue/40 focus-visible:outline-none";
+  "inline-flex size-6 items-center justify-center rounded-[5px] text-mac-ink/90 transition-colors hover:bg-black/[0.055] focus-visible:ring-2 focus-visible:ring-mac-blue/40 focus-visible:outline-none dark:hover:bg-white/10";
 
 export function MenuBar({ onOpen, onTrash }) {
   const now = useClock();
+  const { language, t, content } = useLanguage();
+  const { profile } = content;
   const [wifi, setWifi] = useState(true);
   const [bluetooth, setBluetooth] = useState(true);
   const [focus, setFocus] = useState(false);
 
+  const formatters = useMemo(() => {
+    const locale = language === "fr" ? "fr-FR" : "en-US";
+
+    return {
+      date: new Intl.DateTimeFormat(locale, {
+        weekday: "long",
+        month: "short",
+        day: "numeric",
+      }),
+      time: new Intl.DateTimeFormat(locale, {
+        hour: "numeric",
+        minute: "2-digit",
+      }),
+    };
+  }, [language]);
+
   return (
     <header
       data-anim="menubar"
-      className="relative z-40 border-b border-black/[0.07] bg-white/75 backdrop-blur-xl"
+      className="relative z-40 border-b border-black/[0.07] bg-white/75 backdrop-blur-xl dark:border-white/10 dark:bg-[#14161c]/75"
     >
       <Menubar
-        aria-label="Desktop menu bar"
+        aria-label={t("menu.desktopLabel")}
         className="h-7 w-full gap-0.5 rounded-none border-0 bg-transparent px-1.5 py-0 shadow-none"
       >
         <MenubarMenu>
           <MenubarTrigger
-            aria-label="Apple menu"
+            aria-label={t("menu.appleLabel")}
             className="rounded-[5px] px-2 py-[3px]"
           >
             <AppleGlyph className="size-[15px]" />
@@ -114,70 +122,70 @@ export function MenuBar({ onOpen, onTrash }) {
           <MenubarContent className="w-56">
             <MenubarGroup>
               <MenubarLabel className="text-[13px] font-semibold">
-                {profile.name}’s Mac
+                {t("menu.macName", { name: profile.name })}
               </MenubarLabel>
               <MenubarSeparator />
               <MenubarItem onClick={() => onOpen("about")}>
                 <UserRoundIcon className="text-muted-foreground" />
-                About This Mac
+                {t("menu.aboutThisMac")}
               </MenubarItem>
               <MenubarItem onClick={() => onOpen("projects")}>
                 <FolderIcon className="text-muted-foreground" />
-                Projects
+                {t("menu.projects")}
                 <MenubarShortcut>⌘P</MenubarShortcut>
               </MenubarItem>
               <MenubarItem onClick={() => onOpen("resume")}>
                 <FileTextIcon className="text-muted-foreground" />
-                Resume
+                {t("menu.resume")}
                 <MenubarShortcut>⌘R</MenubarShortcut>
               </MenubarItem>
               <MenubarItem onClick={() => onOpen("contact")}>
                 <MailIcon className="text-muted-foreground" />
-                Contact
+                {t("menu.contact")}
                 <MenubarShortcut>⌘K</MenubarShortcut>
               </MenubarItem>
             </MenubarGroup>
             <MenubarSeparator />
-            <MenubarItem onClick={() => copyEmail()}>
+            <MenubarItem onClick={() => copyEmail(t)}>
               <CopyIcon className="text-muted-foreground" />
-              Copy Email
+              {t("menu.copyEmail")}
               <MenubarShortcut>⌘C</MenubarShortcut>
             </MenubarItem>
             <MenubarItem variant="destructive" onClick={onTrash}>
               <Trash2Icon />
-              Don’t Look
+              {t("menu.dontLook")}
             </MenubarItem>
           </MenubarContent>
         </MenubarMenu>
 
         <MenubarMenu>
           <MenubarTrigger className="rounded-[5px] px-2 py-[3px] text-[13px] font-semibold">
-            {profile.name}’s Portfolio
+            {t("menu.portfolioName", { name: profile.name })}
           </MenubarTrigger>
           <MenubarContent className="w-56">
             <MenubarItem onClick={() => onOpen("about")}>
               <UserRoundIcon className="text-muted-foreground" />
-              About Me
+              {t("menu.aboutMe")}
             </MenubarItem>
             <MenubarItem onClick={() => onOpen("projects")}>
               <FolderIcon className="text-muted-foreground" />
-              Projects
+              {t("menu.projects")}
               <MenubarShortcut>⌘P</MenubarShortcut>
             </MenubarItem>
             <MenubarItem onClick={() => onOpen("resume")}>
               <FileTextIcon className="text-muted-foreground" />
-              Resume
+              {t("menu.resume")}
               <MenubarShortcut>⌘R</MenubarShortcut>
             </MenubarItem>
             <MenubarItem onClick={() => onOpen("contact")}>
               <MailIcon className="text-muted-foreground" />
-              Contact
+              {t("menu.contact")}
               <MenubarShortcut>⌘K</MenubarShortcut>
             </MenubarItem>
             <MenubarSeparator />
-            <MenubarItem onClick={() => copyEmail()}>
+            <MenubarItem onClick={() => copyEmail(t)}>
               <CopyIcon className="text-muted-foreground" />
-              Copy Email
+              {t("menu.copyEmail")}
             </MenubarItem>
           </MenubarContent>
         </MenubarMenu>
@@ -187,24 +195,27 @@ export function MenuBar({ onOpen, onTrash }) {
           className={cn(barButtonClass, "hidden sm:inline-flex")}
           onClick={() => onOpen("contact")}
         >
-          Contact
+          {t("menu.contact")}
         </button>
         <button
           type="button"
           className={cn(barButtonClass, "hidden sm:inline-flex")}
           onClick={() => onOpen("resume")}
         >
-          Resume
+          {t("menu.resume")}
         </button>
 
         <div className="ml-auto flex items-center gap-0.5">
+          <ThemeMenu />
+          <LanguageMenu />
+
           <button
             type="button"
-            aria-label="Battery at 87%"
+            aria-label={t("menu.batteryLabel")}
             className={iconButtonClass}
             onClick={() =>
-              toast("Battery at 87%", {
-                description: "Plenty of charge left for browsing.",
+              toast(t("menu.batteryToast"), {
+                description: t("menu.batteryDescription"),
               })
             }
           >
@@ -212,23 +223,28 @@ export function MenuBar({ onOpen, onTrash }) {
           </button>
           <button
             type="button"
-            aria-label={wifi ? "Wi-Fi connected" : "Wi-Fi off"}
+            aria-label={
+              wifi ? t("menu.wifiConnected") : t("menu.wifiOff")
+            }
             className={iconButtonClass}
             onClick={() => {
               const next = !wifi;
               setWifi(next);
-              toast(next ? "Wi‑Fi is on" : "Wi‑Fi is off", {
-                description: next
-                  ? "Connected. You’re browsing the portfolio."
-                  : "The internet will be back after lunch.",
-              });
+              toast(
+                next ? t("menu.wifiOnToast") : t("menu.wifiOffToast"),
+                {
+                  description: next
+                    ? t("menu.wifiOnDescription")
+                    : t("menu.wifiOffDescription"),
+                },
+              );
             }}
           >
             <WifiIcon className={cn("size-[15px]", !wifi && "opacity-40")} />
           </button>
           <button
             type="button"
-            aria-label="Open Spotlight"
+            aria-label={t("menu.spotlight")}
             className={cn(iconButtonClass, "hidden sm:inline-flex")}
             onClick={() => onOpen("launchpad")}
           >
@@ -236,7 +252,7 @@ export function MenuBar({ onOpen, onTrash }) {
           </button>
           <MenubarMenu>
             <MenubarTrigger
-              aria-label="Control Center"
+              aria-label={t("menu.controlCenter")}
               className="rounded-[5px] px-1.5 py-[3px]"
             >
               <SlidersHorizontalIcon className="size-[15px]" />
@@ -244,32 +260,32 @@ export function MenuBar({ onOpen, onTrash }) {
             <MenubarContent align="end" className="w-56">
               <MenubarGroup>
                 <MenubarLabel className="text-[13px] font-semibold">
-                  Control Center
+                  {t("menu.controlCenter")}
                 </MenubarLabel>
                 <MenubarSeparator />
                 <MenubarCheckboxItem
                   checked={wifi}
                   onCheckedChange={(checked) => setWifi(checked)}
                 >
-                  Wi‑Fi
+                  {t("menu.wifi")}
                 </MenubarCheckboxItem>
                 <MenubarCheckboxItem
                   checked={bluetooth}
                   onCheckedChange={(checked) => setBluetooth(checked)}
                 >
-                  Bluetooth
+                  {t("menu.bluetooth")}
                 </MenubarCheckboxItem>
                 <MenubarCheckboxItem
                   checked={focus}
                   onCheckedChange={(checked) => setFocus(checked)}
                 >
-                  Do Not Disturb
+                  {t("menu.doNotDisturb")}
                 </MenubarCheckboxItem>
               </MenubarGroup>
               <MenubarSeparator />
               <MenubarItem onClick={() => onOpen("launchpad")}>
                 <SearchIcon className="text-muted-foreground" />
-                Open Launchpad
+                {t("menu.openLaunchpad")}
                 <MenubarShortcut>⌘Space</MenubarShortcut>
               </MenubarItem>
             </MenubarContent>
@@ -279,14 +295,14 @@ export function MenuBar({ onOpen, onTrash }) {
             className="ml-1 hidden text-[12.5px] font-normal whitespace-nowrap text-mac-ink/90 md:inline"
             suppressHydrationWarning
           >
-            {now ? dateFormatter.format(now) : "\u00a0"}
+            {now ? formatters.date.format(now) : "\u00a0"}
           </span>
           <time
             dateTime={now ? new Date(now).toISOString() : undefined}
             className="ml-1 min-w-[52px] text-[12.5px] font-normal whitespace-nowrap tabular-nums text-mac-ink/90"
             suppressHydrationWarning
           >
-            {now ? timeFormatter.format(now) : "\u00a0"}
+            {now ? formatters.time.format(now) : "\u00a0"}
           </time>
         </div>
       </Menubar>

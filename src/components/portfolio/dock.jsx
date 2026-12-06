@@ -11,9 +11,10 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { DockTile } from "./dock-tile";
-import { apps } from "./data";
+import { useLanguage } from "./i18n";
 
 export function Dock({ onAppClick }) {
+  const { content } = useLanguage();
   const dockRef = useRef(null);
   const appRefs = useRef([]);
 
@@ -112,14 +113,14 @@ export function Dock({ onAppClick }) {
       <div data-anim="dock" className="pointer-events-auto">
         <div
           ref={dockRef}
-          className="dock-surface relative flex items-end gap-[3px] rounded-[18px] border border-white/70 bg-mac-dock/85 px-1.5 py-1.5 backdrop-blur-xl sm:gap-[5px] md:gap-2 md:rounded-[22px] md:px-2.5 md:py-2"
+          className="dock-surface relative flex items-end gap-[3px] rounded-[18px] border border-white/70 bg-mac-dock/85 px-1.5 py-1.5 backdrop-blur-xl sm:gap-[5px] md:gap-2 md:rounded-[22px] md:px-2.5 md:py-2 dark:border-white/10"
         >
-          {apps.map((app, index) => (
+          {content.apps.map((app, index) => (
             <Fragment key={app.id}>
               {app.divider ? (
                 <span
                   aria-hidden="true"
-                  className="mx-0.5 mb-1.5 h-7 w-px shrink-0 self-end bg-black/[0.12]"
+                  className="mx-0.5 mb-1.5 h-7 w-px shrink-0 self-end bg-black/[0.12] dark:bg-white/15"
                 />
               ) : null}
               <Tooltip>

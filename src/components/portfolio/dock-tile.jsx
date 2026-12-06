@@ -26,8 +26,9 @@ export function DockTile({ id, className }) {
   return (
     <span
       className={cn(
-        "relative flex items-center justify-center overflow-hidden rounded-[10px] ring-1 ring-black/[0.08]",
+        "relative flex items-center justify-center overflow-hidden rounded-[10px] ring-1 ring-black/[0.08] dark:ring-white/10",
         "shadow-[inset_0_1px_0_rgba(255,255,255,0.55),0_5px_10px_-5px_rgba(17,26,45,0.45)]",
+        "dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_5px_10px_-5px_rgba(0,0,0,0.65)]",
         tileStyles[id],
         className,
       )}

@@ -1,13 +1,16 @@
 import { toast } from "sonner";
 
-import { profile } from "./data";
+import { contact } from "./data";
 
-export async function copyEmail() {
-  const email = profile.email;
+export async function copyEmail(t) {
+  const email = contact.email;
+  const copiedTitle = t?.("actions.emailCopied") ?? "Email copied";
+  const errorTitle =
+    t?.("actions.copyError") ?? "Couldn’t copy the address";
 
   try {
     await navigator.clipboard.writeText(email);
-    toast.success("Email copied", { description: email });
+    toast.success(copiedTitle, { description: email });
     return true;
   } catch {
     try {
@@ -21,28 +24,28 @@ export async function copyEmail() {
       field.select();
       document.execCommand("copy");
       document.body.removeChild(field);
-      toast.success("Email copied", { description: email });
+      toast.success(copiedTitle, { description: email });
       return true;
     } catch {
-      toast.error("Couldn't copy the address", { description: email });
+      toast.error(errorTitle, { description: email });
       return false;
     }
   }
 }
 
 export function mailtoHref(subject = "Hello Younes") {
-  return `mailto:${profile.email}?subject=${encodeURIComponent(subject)}`;
+  return `mailto:${contact.email}?subject=${encodeURIComponent(subject)}`;
 }
 
-export function nowPlayingToast() {
-  toast("Now playing", {
-    description: "A very serious focus playlist. No skips allowed.",
+export function nowPlayingToast(t) {
+  toast(t("actions.nowPlayingTitle"), {
+    description: t("actions.nowPlayingDescription"),
     duration: 3200,
   });
 }
 
-export function nudgePhotoToast() {
-  toast.info("Camera roll is empty", {
-    description: "Every photo is a project screenshot in a trench coat.",
+export function nudgePhotoToast(t) {
+  toast.info(t("actions.photoTitle"), {
+    description: t("actions.photoDescription"),
   });
 }

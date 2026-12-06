@@ -4,8 +4,8 @@ import { useCallback, useEffect, useRef } from "react";
 
 import { cn } from "cn";
 
+import { useLanguage } from "./i18n";
 import { FolderArt, PdfArt, TrashArt } from "./macos-art";
-import { projects } from "./data";
 
 const STORAGE_KEY = "younes-portfolio:desktop-icon-positions:v1";
 const DESKTOP_QUERY = "(min-width: 768px)";
@@ -73,8 +73,10 @@ function DesktopIcon({
       className={cn(
         "group flex w-[104px] shrink-0 flex-col items-center gap-1 rounded-xl p-1 text-center outline-none transition-colors select-none sm:w-[124px]",
         "hover:bg-black/[0.035] focus-visible:bg-white/70 focus-visible:ring-3 focus-visible:ring-mac-blue/35",
+        "dark:hover:bg-white/[0.07] dark:focus-visible:bg-white/10",
         "md:pointer-events-auto md:absolute md:top-[var(--icon-y)] md:w-[110px] md:cursor-grab md:touch-none",
         "data-[dragging=true]:z-30 data-[dragging=true]:cursor-grabbing data-[dragging=true]:bg-white/60 data-[dragging=true]:shadow-[0_10px_24px_rgba(20,30,50,0.14)]",
+        "dark:data-[dragging=true]:bg-[#232733]/85 dark:data-[dragging=true]:shadow-[0_12px_28px_rgba(0,0,0,0.5)]",
         side === "left"
           ? "md:left-[var(--icon-x)]"
           : "md:right-[var(--icon-x)]",
@@ -100,9 +102,10 @@ export function DesktopIcons({
   const layoutRef = useRef(null);
   const dragRef = useRef(null);
   const suppressClickRef = useRef(null);
+  const { t, content } = useLanguage();
 
   const byId = Object.fromEntries(
-    projects.map((project) => [project.id, project]),
+    content.projects.map((project) => [project.id, project]),
   );
 
   useEffect(() => {
@@ -367,7 +370,7 @@ export function DesktopIcons({
   const items = [
     {
       id: "resume",
-      label: "Resume.pdf",
+      label: t("files.resume"),
       side: "left",
       x: 6,
       y: 40.5,
@@ -378,12 +381,14 @@ export function DesktopIcons({
     },
     {
       id: "about",
-      label: "About Me",
+      label: t("files.about"),
       side: "left",
       x: 15.2,
       y: 55.5,
       onActivate: onOpenAbout,
-      art: <FolderArt className="h-[46px] w-auto" />,
+      art: (
+        <FolderArt className="h-[46px] w-auto" alt={t("common.folder")} />
+      ),
     },
     {
       id: "project-huddle",
@@ -392,7 +397,9 @@ export function DesktopIcons({
       x: 7,
       y: 7.4,
       onActivate: () => onOpenProject(byId.huddle),
-      art: <FolderArt className="h-[46px] w-auto" />,
+      art: (
+        <FolderArt className="h-[46px] w-auto" alt={t("common.folder")} />
+      ),
     },
     {
       id: "project-school",
@@ -401,7 +408,9 @@ export function DesktopIcons({
       x: 15.3,
       y: 19.5,
       onActivate: () => onOpenProject(byId.school),
-      art: <FolderArt className="h-[46px] w-auto" />,
+      art: (
+        <FolderArt className="h-[46px] w-auto" alt={t("common.folder")} />
+      ),
     },
     {
       id: "project-videoeditor",
@@ -410,7 +419,9 @@ export function DesktopIcons({
       x: 7,
       y: 37,
       onActivate: () => onOpenProject(byId.videoeditor),
-      art: <FolderArt className="h-[46px] w-auto" />,
+      art: (
+        <FolderArt className="h-[46px] w-auto" alt={t("common.folder")} />
+      ),
     },
     {
       id: "project-gamingboi",
@@ -419,11 +430,13 @@ export function DesktopIcons({
       x: 23.5,
       y: 62.5,
       onActivate: () => onOpenProject(byId.gamingboi),
-      art: <FolderArt className="h-[46px] w-auto" />,
+      art: (
+        <FolderArt className="h-[46px] w-auto" alt={t("common.folder")} />
+      ),
     },
     {
       id: "trash",
-      label: "Don’t Look",
+      label: t("files.trash"),
       side: "right",
       x: 1.5,
       y: 56.5,

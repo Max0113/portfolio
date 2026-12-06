@@ -3,6 +3,8 @@ import "./globals.css";
 
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { LanguageProvider } from "@/components/portfolio/i18n";
+import { ThemeProvider } from "@/components/theme-provider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -32,23 +34,30 @@ export const viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#ffffff",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b0d14" },
+  ],
 };
 
 export default function RootLayout({ children }) {
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} ${playfair.variable}`}
     >
       <body className="min-h-svh bg-background font-sans text-foreground">
-        <TooltipProvider delay={180}>{children}</TooltipProvider>
-        <Toaster
-          theme="light"
-          position="top-center"
-          offset={{ top: 44 }}
-          toastOptions={{ className: "font-sans" }}
-        />
+        <ThemeProvider>
+          <LanguageProvider>
+            <TooltipProvider delay={180}>{children}</TooltipProvider>
+            <Toaster
+              position="top-center"
+              offset={{ top: 44 }}
+              toastOptions={{ className: "font-sans" }}
+            />
+          </LanguageProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

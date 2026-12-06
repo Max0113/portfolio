@@ -1,4 +1,10 @@
+"use client";
+
+import { useLanguage } from "./i18n";
+
 export function Headline() {
+  const { t } = useLanguage();
+
   return (
     <div
       data-anim="headline"
@@ -6,12 +12,12 @@ export function Headline() {
     >
       <p className="-mb-[0.08em] overflow-hidden pb-[0.08em] text-[clamp(1.85rem,3vw,2.67rem)] leading-none font-normal tracking-[-0.03em] text-mac-ink">
         <span data-anim="headline-line" className="block">
-          welcome to my
+          {t("headline.welcome")}
         </span>
       </p>
       <p className="headline-serif -mb-[0.16em] mt-1 overflow-hidden pb-[0.16em] text-[clamp(3.75rem,6.47vw,5.8rem)] text-mac-ink">
         <span data-anim="headline-line" className="block">
-          portfolio.
+          {t("headline.portfolio")}
         </span>
       </p>
     </div>

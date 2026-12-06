@@ -20,12 +20,14 @@ import {
   TrashDialog,
 } from "./dialogs";
 import { nowPlayingToast } from "./actions";
+import { useLanguage } from "./i18n";
 
 gsap.registerPlugin(Draggable);
 
 export function Desktop() {
   const rootRef = useRef(null);
   const noteRef = useRef(null);
+  const { t } = useLanguage();
 
   const [dialog, setDialog] = useState(null);
   const [trashOpen, setTrashOpen] = useState(false);
@@ -35,7 +37,7 @@ export function Desktop() {
   }, []);
 
   const openProject = useCallback((project) => {
-    setDialog({ type: "project", project });
+    setDialog({ type: "project", projectId: project.id });
   }, []);
 
   const closeDialog = useCallback(() => {
@@ -88,7 +90,7 @@ export function Desktop() {
           nudgeNote();
           break;
         case "music":
-          nowPlayingToast();
+          nowPlayingToast(t);
           break;
         case "trash":
           setTrashOpen(true);
@@ -97,7 +99,7 @@ export function Desktop() {
           break;
       }
     },
-    [nudgeNote, openDialog],
+    [nudgeNote, openDialog, t],
   );
 
   useGSAP(
@@ -231,7 +233,7 @@ export function Desktop() {
       <AboutDialog open={dialog?.type === "about"} onOpenChange={closeDialog} />
       <ProjectDialog
         open={dialog?.type === "project"}
-        project={dialog?.type === "project" ? dialog.project : null}
+        projectId={dialog?.type === "project" ? dialog.projectId : null}
         onOpenChange={closeDialog}
         onOpenProject={openProject}
         onBrowseProjects={() => openDialog("projects")}

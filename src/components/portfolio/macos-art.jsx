@@ -22,13 +22,13 @@ export function AppleGlyph({ className, ...props }) {
 
 /* --------------------------------- Folder ---------------------------------- */
 
-export function FolderArt({ className, ...props }) {
+export function FolderArt({ className, alt = "Folder", ...props }) {
   return (
     <Image
       src="/assets/custom-folder-icon.png"
       width={96}
       height={96}
-      alt="Folder"
+      alt={alt}
       className={className}
       {...props}
       draggable={false}

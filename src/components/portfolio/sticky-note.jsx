@@ -19,7 +19,7 @@ import {
   FieldLegend,
   FieldSet,
 } from "@/components/ui/field";
-import { todos as initialTodos } from "./data";
+import { useLanguage } from "./i18n";
 
 function TodoRow({ item, onToggle }) {
   const labelRef = useRef(null);
@@ -60,7 +60,7 @@ function TodoRow({ item, onToggle }) {
         className={cn(
           "mt-px size-[14px] rounded-[3.5px] border-mac-ink/25 bg-white/70",
           "data-checked:border-mac-blue data-checked:bg-mac-blue data-checked:text-white",
-          "focus-visible:ring-mac-blue/30 dark:bg-white/70",
+          "focus-visible:ring-mac-blue/30",
         )}
       />
       <FieldLabel
@@ -80,12 +80,16 @@ function TodoRow({ item, onToggle }) {
 }
 
 export function StickyNote() {
-  const [items, setItems] = useState(initialTodos);
+  const { t, content } = useLanguage();
+  const [overrides, setOverrides] = useState({});
+
+  const items = content.todos.map((item) => ({
+    ...item,
+    done: overrides[item.id] ?? item.done,
+  }));
 
   const handleToggle = (id, done) => {
-    setItems((current) =>
-      current.map((item) => (item.id === id ? { ...item, done } : item)),
-    );
+    setOverrides((current) => ({ ...current, [id]: done }));
   };
 
   return (
@@ -102,12 +106,12 @@ export function StickyNote() {
           id="todo-note-title"
           className="text-[13.5px] font-semibold tracking-[-0.01em] text-mac-ink"
         >
-          To do:
+          {t("sticky.title")}
         </CardTitle>
       </CardHeader>
       <CardContent className="px-5 pt-3 pb-[18px]">
         <FieldSet>
-          <FieldLegend className="sr-only">To do list</FieldLegend>
+          <FieldLegend className="sr-only">{t("sticky.listLabel")}</FieldLegend>
           <FieldGroup className="gap-[3px]">
             {items.map((item) => (
               <TodoRow key={item.id} item={item} onToggle={handleToggle} />

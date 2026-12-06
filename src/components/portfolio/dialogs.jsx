@@ -46,15 +46,7 @@ import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { copyEmail, mailtoHref } from "./actions";
-import {
-  activities,
-  apps,
-  education,
-  experience,
-  profile,
-  projects,
-  skills,
-} from "./data";
+import { useLanguage } from "./i18n";
 import { DockTile } from "./dock-tile";
 import { FolderArt, PdfArt, TrashArt } from "./macos-art";
 
@@ -62,11 +54,11 @@ function WindowBar({ title }) {
   return (
     <div
       aria-hidden="true"
-      className="flex items-center gap-1.5 border-b border-black/[0.06] bg-[#f6f6f8] px-4 py-2.5"
+      className="flex items-center gap-1.5 border-b border-black/[0.06] bg-[#f6f6f8] px-4 py-2.5 dark:border-white/[0.08] dark:bg-[#1c1f27]"
     >
-      <span className="size-3 rounded-full bg-[#ff5f57] ring-1 ring-black/[0.06]" />
-      <span className="size-3 rounded-full bg-[#febc2e] ring-1 ring-black/[0.06]" />
-      <span className="size-3 rounded-full bg-[#28c840] ring-1 ring-black/[0.06]" />
+      <span className="size-3 rounded-full bg-[#ff5f57] ring-1 ring-black/[0.06] dark:ring-white/10" />
+      <span className="size-3 rounded-full bg-[#febc2e] ring-1 ring-black/[0.06] dark:ring-white/10" />
+      <span className="size-3 rounded-full bg-[#28c840] ring-1 ring-black/[0.06] dark:ring-white/10" />
       <span className="ml-2 truncate text-[11.5px] font-medium tracking-[-0.005em] text-mac-ink/55">
         {title}
       </span>
@@ -77,16 +69,22 @@ function WindowBar({ title }) {
 /* ---------------------------------- About ---------------------------------- */
 
 export function AboutDialog({ open, onOpenChange }) {
+  const { t, content } = useLanguage();
+  const { profile } = content;
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[calc(100svh-2rem)] gap-0 overflow-y-auto p-0 sm:max-w-lg">
-        <WindowBar title="About Me" />
+      <DialogContent
+        closeLabel={t("common.close")}
+        className="max-h-[calc(100svh-2rem)] gap-0 overflow-y-auto p-0 sm:max-w-lg"
+      >
+        <WindowBar title={t("about.windowTitle")} />
 
         <div className="px-6 pt-5 pb-5">
           <DialogHeader>
             <div className="flex items-center gap-3">
               <Avatar className="size-12">
-                <AvatarFallback className="bg-mac-sticky font-serif text-lg text-mac-ink italic">
+                <AvatarFallback className="bg-mac-sticky font-serif text-lg text-mac-sticky-ink italic">
                   YA
                 </AvatarFallback>
               </Avatar>
@@ -113,7 +111,7 @@ export function AboutDialog({ open, onOpenChange }) {
 
             <div>
               <p className="text-[10.5px] font-medium tracking-[0.13em] text-muted-foreground uppercase">
-                Languages
+                {t("about.languages")}
               </p>
               <ul className="mt-2 grid gap-2">
                 {profile.languages.map((language) => (
@@ -159,9 +157,9 @@ export function AboutDialog({ open, onOpenChange }) {
               </Button>
             ))}
           </div>
-          <Button size="sm" onClick={() => copyEmail()}>
+          <Button size="sm" onClick={() => copyEmail(t)}>
             <CopyIcon data-icon="inline-start" />
-            Copy email
+            {t("about.copyEmail")}
           </Button>
         </div>
       </DialogContent>
@@ -172,20 +170,28 @@ export function AboutDialog({ open, onOpenChange }) {
 /* --------------------------------- Project --------------------------------- */
 
 export function ProjectDialog({
-  project,
+  projectId,
   open,
   onOpenChange,
   onOpenProject,
   onBrowseProjects,
 }) {
+  const { t, content } = useLanguage();
+  const { projects } = content;
+
+  const currentIndex = projects.findIndex((item) => item.id === projectId);
+  const project = currentIndex >= 0 ? projects[currentIndex] : null;
+
   if (!project) return null;
 
-  const currentIndex = projects.findIndex((item) => item.id === project.id);
   const nextProject = projects[(currentIndex + 1) % projects.length];
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="gap-0 overflow-hidden p-0 sm:max-w-2xl">
+      <DialogContent
+        closeLabel={t("common.close")}
+        className="gap-0 overflow-hidden p-0 sm:max-w-2xl"
+      >
         <WindowBar title={`${project.number} — ${project.name}`} />
 
         <div className="px-6 pt-5 pb-4">
@@ -203,10 +209,10 @@ export function ProjectDialog({
           <Tabs defaultValue="overview" className="gap-3">
             <TabsList className="h-8 w-full">
               <TabsTrigger value="overview" className="flex-1">
-                Overview
+                {t("project.overviewTab")}
               </TabsTrigger>
               <TabsTrigger value="links" className="flex-1">
-                Links
+                {t("project.linksTab")}
               </TabsTrigger>
             </TabsList>
 
@@ -217,9 +223,9 @@ export function ProjectDialog({
                 </p>
 
                 <dl className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-lg border bg-border">
-                  <Detail label="Year" value={project.year} />
+                  <Detail label={t("project.year")} value={project.year} />
                   <Detail
-                    label="Links"
+                    label={t("project.links")}
                     value={project.links.map((link) => link.label).join(" · ")}
                   />
                 </dl>
@@ -248,7 +254,7 @@ export function ProjectDialog({
                 </div>
 
                 <p className="mt-4 rounded-lg bg-mac-folder/10 px-3.5 py-2.5 text-[12.5px] leading-relaxed text-mac-ink/75">
-                  Project links open in a new tab.
+                  {t("project.linksNote")}
                 </p>
               </TabsContent>
             </div>
@@ -258,7 +264,7 @@ export function ProjectDialog({
         <DialogFooter className="mx-0 mb-0 flex flex-col-reverse gap-2 rounded-none border-t bg-muted/40 px-6 py-3.5 sm:flex-row sm:items-center sm:justify-between">
           <Button variant="outline" size="sm" onClick={onBrowseProjects}>
             <FolderOpenIcon data-icon="inline-start" />
-            All projects
+            {t("project.allProjects")}
           </Button>
           <Button
             size="sm"
@@ -266,7 +272,7 @@ export function ProjectDialog({
               onOpenProject(nextProject);
             }}
           >
-            Next: {nextProject.name}
+            {t("project.next", { name: nextProject.name })}
             <ArrowRightIcon data-icon="inline-end" />
           </Button>
         </DialogFooter>
@@ -291,10 +297,16 @@ function Detail({ label, value }) {
 /* ---------------------------------- Resume --------------------------------- */
 
 export function ResumeDialog({ open, onOpenChange }) {
+  const { t, content } = useLanguage();
+  const { profile, experience, education, activities, skills } = content;
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="gap-0 overflow-hidden p-0 sm:max-w-2xl">
-        <WindowBar title="Resume.pdf — Preview" />
+      <DialogContent
+        closeLabel={t("common.close")}
+        className="gap-0 overflow-hidden p-0 sm:max-w-2xl"
+      >
+        <WindowBar title={t("resume.windowTitle")} />
 
         <div className="px-6 pt-5 pb-3">
           <DialogHeader>
@@ -302,7 +314,7 @@ export function ResumeDialog({ open, onOpenChange }) {
               <PdfArt className="h-11 w-auto" />
               <div className="grid gap-0.5">
                 <DialogTitle className="text-xl tracking-[-0.015em]">
-                  Resume
+                  {t("resume.title")}
                 </DialogTitle>
                 <DialogDescription>
                   {profile.role} · {profile.availability}
@@ -316,13 +328,13 @@ export function ResumeDialog({ open, onOpenChange }) {
           <Tabs defaultValue="experience" className="gap-3">
             <TabsList className="h-8 w-full">
               <TabsTrigger value="experience" className="flex-1">
-                Experience
+                {t("resume.experienceTab")}
               </TabsTrigger>
               <TabsTrigger value="education" className="flex-1">
-                Education
+                {t("resume.educationTab")}
               </TabsTrigger>
               <TabsTrigger value="skills" className="flex-1">
-                Skills
+                {t("resume.skillsTab")}
               </TabsTrigger>
             </TabsList>
 
@@ -380,7 +392,7 @@ export function ResumeDialog({ open, onOpenChange }) {
 
                 <div className="mt-5">
                   <p className="text-[10.5px] font-medium tracking-[0.13em] text-muted-foreground uppercase">
-                    Leadership &amp; Activities
+                    {t("resume.activities")}
                   </p>
                   <ul className="mt-2 grid gap-2">
                     {activities.map((activity) => (
@@ -408,7 +420,7 @@ export function ResumeDialog({ open, onOpenChange }) {
                 </div>
                 <div className="mt-4 rounded-lg bg-mac-folder/10 px-4 py-3">
                   <p className="text-[10.5px] font-medium tracking-[0.13em] text-muted-foreground uppercase">
-                    Languages
+                    {t("resume.languages")}
                   </p>
                   <ul className="mt-2 grid gap-1.5">
                     {profile.languages.map((language) => (
@@ -430,16 +442,16 @@ export function ResumeDialog({ open, onOpenChange }) {
         </div>
 
         <DialogFooter className="mx-0 mb-0 flex flex-col-reverse gap-2 rounded-none border-t bg-muted/40 px-6 py-3.5 sm:flex-row sm:items-center sm:justify-between">
-          <Button variant="outline" size="sm" onClick={() => copyEmail()}>
+          <Button variant="outline" size="sm" onClick={() => copyEmail(t)}>
             <CopyIcon data-icon="inline-start" />
-            Copy email
+            {t("resume.copyEmail")}
           </Button>
           <Button
             size="sm"
             nativeButton={false}
-            render={<a href={mailtoHref("Resume request")} />}
+            render={<a href={mailtoHref(t("resume.mailSubject"))} />}
           >
-            Request the PDF
+            {t("resume.requestPdf")}
             <ArrowUpRightIcon data-icon="inline-end" />
           </Button>
         </DialogFooter>
@@ -451,15 +463,21 @@ export function ResumeDialog({ open, onOpenChange }) {
 /* --------------------------------- Contact --------------------------------- */
 
 export function ContactDialog({ open, onOpenChange }) {
+  const { t, content } = useLanguage();
+  const { profile } = content;
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[calc(100svh-2rem)] gap-0 overflow-y-auto p-0 sm:max-w-md">
-        <WindowBar title="Contact" />
+      <DialogContent
+        closeLabel={t("common.close")}
+        className="max-h-[calc(100svh-2rem)] gap-0 overflow-y-auto p-0 sm:max-w-md"
+      >
+        <WindowBar title={t("contact.windowTitle")} />
 
         <div className="px-6 pt-5 pb-5">
           <DialogHeader>
             <DialogTitle className="text-xl tracking-[-0.015em]">
-              Say hello
+              {t("contact.title")}
             </DialogTitle>
             <DialogDescription>{profile.availability}.</DialogDescription>
           </DialogHeader>
@@ -467,7 +485,7 @@ export function ContactDialog({ open, onOpenChange }) {
           <div className="mt-4 grid gap-2">
             <button
               type="button"
-              onClick={() => copyEmail()}
+              onClick={() => copyEmail(t)}
               className="group flex items-center gap-3 rounded-lg border bg-muted/25 p-3 text-left transition-colors hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-mac-blue/30 focus-visible:outline-none"
             >
               <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-mac-folder/15 text-mac-folder-deep">
@@ -478,7 +496,7 @@ export function ContactDialog({ open, onOpenChange }) {
                   {profile.email}
                 </span>
                 <span className="block text-[11px] text-muted-foreground">
-                  Click to copy
+                  {t("contact.clickToCopy")}
                 </span>
               </span>
               <CopyIcon className="ml-auto size-3.5 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground" />
@@ -496,7 +514,7 @@ export function ContactDialog({ open, onOpenChange }) {
                   {profile.phone}
                 </span>
                 <span className="block text-[11px] text-muted-foreground">
-                  Click to call
+                  {t("contact.clickToCall")}
                 </span>
               </span>
               <PhoneIcon className="ml-auto size-3.5 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground" />
@@ -524,22 +542,22 @@ export function ContactDialog({ open, onOpenChange }) {
             </div>
           </div>
 
-          <div className="mt-4 rounded-lg bg-mac-sticky/55 px-3.5 py-3 text-[12.5px] leading-relaxed text-mac-ink/80">
-            Based in {profile.location}. Best reached by email or phone.
+          <div className="mt-4 rounded-lg bg-mac-sticky/55 px-3.5 py-3 text-[12.5px] leading-relaxed text-mac-sticky-ink/90 dark:bg-mac-sticky/90">
+            {t("contact.basedIn", { location: profile.location })}
           </div>
         </div>
 
         <div className="flex justify-end gap-2 border-t bg-muted/40 px-6 py-3.5">
-          <Button variant="outline" size="sm" onClick={() => copyEmail()}>
+          <Button variant="outline" size="sm" onClick={() => copyEmail(t)}>
             <CopyIcon data-icon="inline-start" />
-            Copy address
+            {t("contact.copyAddress")}
           </Button>
           <Button
             size="sm"
             nativeButton={false}
-            render={<a href={mailtoHref("Hello Younes")} />}
+            render={<a href={mailtoHref(t("contact.mailSubject"))} />}
           >
-            Write an email
+            {t("contact.writeEmail")}
             <ArrowUpRightIcon data-icon="inline-end" />
           </Button>
         </div>
@@ -551,19 +569,23 @@ export function ContactDialog({ open, onOpenChange }) {
 /* -------------------------------- Projects -------------------------------- */
 
 export function ProjectsDialog({ open, onOpenChange, onOpenProject }) {
+  const { t, content } = useLanguage();
+  const { projects } = content;
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="gap-0 overflow-hidden p-0 sm:max-w-3xl">
-        <WindowBar title="Projects — 4 folders" />
+      <DialogContent
+        closeLabel={t("common.close")}
+        className="gap-0 overflow-hidden p-0 sm:max-w-3xl"
+      >
+        <WindowBar title={t("projects.windowTitle")} />
 
         <div className="px-6 pt-5 pb-4">
           <DialogHeader>
             <DialogTitle className="text-xl tracking-[-0.015em]">
-              Projects
+              {t("projects.title")}
             </DialogTitle>
-            <DialogDescription>
-              Four folders, four projects. Pick one, or let the dock decide.
-            </DialogDescription>
+            <DialogDescription>{t("projects.description")}</DialogDescription>
           </DialogHeader>
         </div>
 
@@ -582,7 +604,10 @@ export function ProjectsDialog({ open, onOpenChange, onOpenProject }) {
                 >
                   <CardHeader>
                     <div className="flex items-start justify-between gap-2">
-                      <FolderArt className="h-9 w-auto" />
+                      <FolderArt
+                        className="h-9 w-auto"
+                        alt={t("common.folder")}
+                      />
                       <span className="text-[10px] font-medium tracking-[0.08em] text-muted-foreground uppercase">
                         {project.number}
                       </span>
@@ -612,8 +637,8 @@ export function ProjectsDialog({ open, onOpenChange, onOpenProject }) {
         </div>
 
         <div className="flex items-center justify-between border-t bg-muted/40 px-6 py-3 text-[11px] text-muted-foreground">
-          <span>4 folders · 2023–2026</span>
-          <span className="hidden sm:inline">Click a folder to open it</span>
+          <span>{t("projects.count")}</span>
+          <span className="hidden sm:inline">{t("projects.clickFolder")}</span>
         </div>
       </DialogContent>
     </Dialog>
@@ -623,8 +648,9 @@ export function ProjectsDialog({ open, onOpenChange, onOpenProject }) {
 /* -------------------------------- Launchpad -------------------------------- */
 
 export function LaunchpadDialog({ open, onOpenChange, onSelectApp }) {
+  const { t, content } = useLanguage();
   const [query, setQuery] = useState("");
-  const filtered = apps.filter((app) =>
+  const filtered = content.apps.filter((app) =>
     app.label.toLowerCase().includes(query.trim().toLowerCase()),
   );
 
@@ -632,14 +658,14 @@ export function LaunchpadDialog({ open, onOpenChange, onSelectApp }) {
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="top-[46%] gap-0 overflow-hidden border border-white/60 bg-white/70 p-0 shadow-window backdrop-blur-2xl sm:max-w-2xl"
+        className="top-[46%] gap-0 overflow-hidden border border-white/60 bg-white/70 p-0 shadow-window backdrop-blur-2xl dark:border-white/10 dark:bg-[#1b1e26]/80 sm:max-w-2xl"
       >
-        <DialogHeader className="border-b border-black/[0.06] px-5 py-4">
+        <DialogHeader className="border-b border-black/[0.06] px-5 py-4 dark:border-white/10">
           <DialogTitle className="text-lg tracking-[-0.01em]">
-            Launchpad
+            {t("launchpad.title")}
           </DialogTitle>
           <DialogDescription className="text-[12px]">
-            Open an app or jump to another corner of the portfolio.
+            {t("launchpad.description")}
           </DialogDescription>
         </DialogHeader>
 
@@ -649,9 +675,9 @@ export function LaunchpadDialog({ open, onOpenChange, onSelectApp }) {
             <Input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search apps"
-              aria-label="Search apps"
-              className="h-8 bg-white/70 pl-8 text-[13px]"
+              placeholder={t("launchpad.searchPlaceholder")}
+              aria-label={t("launchpad.searchLabel")}
+              className="h-8 bg-white/70 pl-8 text-[13px] dark:bg-white/[0.06]"
             />
           </div>
         </div>
@@ -666,11 +692,12 @@ export function LaunchpadDialog({ open, onOpenChange, onSelectApp }) {
                 className={cn(
                   "flex flex-col items-center gap-2 rounded-xl px-2 py-3 outline-none transition-colors",
                   "hover:bg-white/70 focus-visible:bg-white/80 focus-visible:ring-3 focus-visible:ring-mac-blue/35",
+                  "dark:hover:bg-white/[0.08] dark:focus-visible:bg-white/[0.1]",
                 )}
               >
                 <DockTile
                   id={app.id}
-                  className="size-12 rounded-[13px] shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_7px_14px_-8px_rgba(17,26,45,0.5)]"
+                  className="size-12 rounded-[13px] shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_7px_14px_-8px_rgba(17,26,45,0.5)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_7px_14px_-8px_rgba(0,0,0,0.7)]"
                 />
                 <span className="text-[12px] font-medium text-mac-ink/85">
                   {app.label}
@@ -680,14 +707,14 @@ export function LaunchpadDialog({ open, onOpenChange, onSelectApp }) {
 
             {filtered.length === 0 ? (
               <p className="col-span-full py-10 text-center text-[13px] text-muted-foreground">
-                No apps found. Try “projects” or “contact”.
+                {t("launchpad.empty")}
               </p>
             ) : null}
           </div>
         </div>
 
-        <p className="border-t border-black/[0.06] px-5 py-2.5 text-[11px] text-muted-foreground">
-          Esc to close · Every app is a shortcut in a trench coat.
+        <p className="border-t border-black/[0.06] px-5 py-2.5 text-[11px] text-muted-foreground dark:border-white/10">
+          {t("launchpad.footer")}
         </p>
       </DialogContent>
     </Dialog>
@@ -697,6 +724,8 @@ export function LaunchpadDialog({ open, onOpenChange, onSelectApp }) {
 /* ---------------------------------- Trash ---------------------------------- */
 
 export function TrashDialog({ open, onOpenChange }) {
+  const { t } = useLanguage();
+
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
@@ -704,24 +733,22 @@ export function TrashDialog({ open, onOpenChange }) {
           <AlertDialogMedia className="bg-mac-sticky/60">
             <TrashArt className="h-8 w-auto" />
           </AlertDialogMedia>
-          <AlertDialogTitle>Don’t look in there.</AlertDialogTitle>
+          <AlertDialogTitle>{t("trash.title")}</AlertDialogTitle>
           <AlertDialogDescription>
-            It’s mostly old drafts, screenshots, and an earlier version of this
-            portfolio. Emptying it is technically possible. Emotionally, it’s a
-            lot.
+            {t("trash.description")}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Step away</AlertDialogCancel>
+          <AlertDialogCancel>{t("trash.cancel")}</AlertDialogCancel>
           <AlertDialogAction
             onClick={() => {
-              toast("Trash is still full", {
-                description: "Some things are better left unemptied.",
+              toast(t("trash.toastTitle"), {
+                description: t("trash.toastDescription"),
               });
               onOpenChange(false);
             }}
           >
-            Empty it anyway
+            {t("trash.confirm")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

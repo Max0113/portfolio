@@ -53,6 +53,7 @@
   --color-card: var(--card);
   --color-mac-ink: var(--mac-ink);
   --color-mac-sticky: var(--mac-sticky);
+  --color-mac-sticky-ink: var(--mac-sticky-ink);
   --color-mac-folder: var(--mac-folder);
   --color-mac-folder-deep: var(--mac-folder-deep);
   --color-mac-folder-soft: var(--mac-folder-soft);
@@ -111,6 +112,7 @@
   /* macOS desktop palette, sampled from the reference */
   --mac-ink: #17171a;
   --mac-sticky: #fff08a;
+  --mac-sticky-ink: #211d0e;
   --mac-folder: #71adff;
   --mac-folder-deep: #3f92ee;
   --mac-folder-soft: #b8d4fd;
@@ -151,6 +153,16 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
+
+  /* macOS desktop palette in dark mode */
+  --mac-ink: #f2f3f7;
+  --mac-sticky: #e6d36a;
+  --mac-folder: #6ea9f2;
+  --mac-folder-deep: #8fc4ff;
+  --mac-folder-soft: #29486e;
+  --mac-blue: #5fa8ff;
+  --mac-dock: #23252d;
+  color-scheme: dark;
 }
 
 @layer base {
@@ -171,6 +183,11 @@
     background: var(--mac-folder-soft);
     color: #0b2b57;
   }
+
+  .dark ::selection {
+    background: var(--mac-folder-soft);
+    color: #eaf2ff;
+  }
 }
 
 @layer components {
@@ -189,11 +206,31 @@
       );
   }
 
+  .dark .desktop-wallpaper {
+    background-color: #0b0d14;
+    background-image:
+      radial-gradient(
+        80% 62% at 10% 2%,
+        rgb(52 88 142 / 0.5) 0%,
+        rgb(11 13 20 / 0) 62%
+      ),
+      radial-gradient(
+        72% 55% at 92% 98%,
+        rgb(118 86 42 / 0.28) 0%,
+        rgb(11 13 20 / 0) 60%
+      );
+  }
+
   .desktop-noise {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.42'/%3E%3C/svg%3E");
     background-size: 180px 180px;
     mix-blend-mode: multiply;
     opacity: 0.025;
+  }
+
+  .dark .desktop-noise {
+    mix-blend-mode: screen;
+    opacity: 0.035;
   }
 
   .desktop-label {
@@ -202,12 +239,32 @@
       0 0 12px rgb(255 255 255 / 0.9);
   }
 
+  .dark .desktop-label {
+    text-shadow:
+      0 1px 2px rgb(0 0 0 / 0.9),
+      0 0 12px rgb(0 0 0 / 0.75);
+  }
+
   .dock-surface {
     box-shadow: var(--shadow-dock);
   }
 
+  .dark .dock-surface {
+    box-shadow:
+      0 22px 50px -20px rgb(0 0 0 / 0.7),
+      0 2px 8px rgb(0 0 0 / 0.45),
+      inset 0 1px 0 rgb(255 255 255 / 0.12);
+  }
+
   .sticky-note {
+    --mac-ink: var(--mac-sticky-ink);
     box-shadow: var(--shadow-note);
+  }
+
+  .dark .sticky-note {
+    box-shadow:
+      0 22px 42px -22px rgb(0 0 0 / 0.72),
+      0 2px 5px rgb(0 0 0 / 0.35);
   }
 
   .headline-serif {
@@ -247,8 +304,30 @@
     background: rgb(20 28 45 / 0.26);
   }
 
+  .dark [data-slot="scroll-area-thumb"] {
+    background: rgb(255 255 255 / 0.18);
+  }
+
+  .dark
+    [data-slot="scroll-area-scrollbar"]:hover
+    [data-slot="scroll-area-thumb"] {
+    background: rgb(255 255 255 / 0.28);
+  }
+
   [data-slot="dialog-content"] [data-slot="scroll-area-scrollbar"] {
     display: none;
+  }
+
+  .dark [data-slot="dialog-overlay"],
+  .dark [data-slot="alert-dialog-overlay"] {
+    background-color: rgb(0 0 0 / 0.45);
+  }
+
+  .dark [data-slot="dialog-content"],
+  .dark [data-slot="alert-dialog-content"] {
+    box-shadow:
+      0 30px 90px -30px rgb(0 0 0 / 0.75),
+      0 2px 10px rgb(0 0 0 / 0.4);
   }
 }
 
