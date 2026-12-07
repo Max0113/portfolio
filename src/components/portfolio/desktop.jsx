@@ -74,16 +74,7 @@ export function Desktop() {
         case "launchpad":
           openDialog("launchpad");
           break;
-        case "finder":
-        case "safari":
-        case "maps":
-        case "photos":
-        case "projects":
-          openDialog("projects");
-          break;
-        case "messages":
         case "mail":
-        case "calendar":
           openDialog("contact");
           break;
         case "reminders":
@@ -91,6 +82,9 @@ export function Desktop() {
           break;
         case "music":
           nowPlayingToast(t);
+          break;
+        case "projects":
+          openDialog("projects");
           break;
         case "trash":
           setTrashOpen(true);

@@ -72,7 +72,7 @@ export const dictionaries = {
       next: "Next: {name}",
     },
     resume: {
-      windowTitle: "Resume.pdf — Preview",
+      windowTitle: "CV.pdf — Preview",
       title: "Resume",
       experienceTab: "Experience",
       educationTab: "Education",
@@ -80,8 +80,8 @@ export const dictionaries = {
       activities: "Leadership & Activities",
       languages: "Languages",
       copyEmail: "Copy email",
-      requestPdf: "Request the PDF",
-      mailSubject: "Resume request",
+      viewPdf: "View CV",
+      downloadPdf: "Download CV",
     },
     contact: {
       windowTitle: "Contact",
@@ -221,8 +221,8 @@ export const dictionaries = {
       activities: "Engagement et activités",
       languages: "Langues",
       copyEmail: "Copier l’e-mail",
-      requestPdf: "Demander le PDF",
-      mailSubject: "Demande de CV",
+      viewPdf: "Voir le CV",
+      downloadPdf: "Télécharger le CV",
     },
     contact: {
       windowTitle: "Contact",

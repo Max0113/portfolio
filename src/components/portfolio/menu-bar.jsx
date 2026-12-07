@@ -223,21 +223,16 @@ export function MenuBar({ onOpen, onTrash }) {
           </button>
           <button
             type="button"
-            aria-label={
-              wifi ? t("menu.wifiConnected") : t("menu.wifiOff")
-            }
+            aria-label={wifi ? t("menu.wifiConnected") : t("menu.wifiOff")}
             className={iconButtonClass}
             onClick={() => {
               const next = !wifi;
               setWifi(next);
-              toast(
-                next ? t("menu.wifiOnToast") : t("menu.wifiOffToast"),
-                {
-                  description: next
-                    ? t("menu.wifiOnDescription")
-                    : t("menu.wifiOffDescription"),
-                },
-              );
+              toast(next ? t("menu.wifiOnToast") : t("menu.wifiOffToast"), {
+                description: next
+                  ? t("menu.wifiOnDescription")
+                  : t("menu.wifiOffDescription"),
+              });
             }}
           >
             <WifiIcon className={cn("size-[15px]", !wifi && "opacity-40")} />

@@ -6,6 +6,7 @@ import {
   ArrowRightIcon,
   ArrowUpRightIcon,
   CopyIcon,
+  DownloadIcon,
   FolderOpenIcon,
   MailIcon,
   PhoneIcon,
@@ -217,12 +218,12 @@ export function ProjectDialog({
             </TabsList>
 
             <div className="no-scrollbar max-h-[min(42vh,320px)] overflow-y-auto">
-              <TabsContent value="overview" className="pt-4 pb-1 pe-3">
+              <TabsContent value="overview" className="pt-4 pb-6 pe-3">
                 <p className="text-[13.5px] leading-relaxed text-mac-ink/85">
                   {project.overview}
                 </p>
 
-                <dl className="mt-4 grid grid-cols-2 gap-px overflow-hidden rounded-lg border bg-border">
+                <dl className="mt-4  grid grid-cols-2 gap-px overflow-hidden rounded-lg border bg-border">
                   <Detail label={t("project.year")} value={project.year} />
                   <Detail
                     label={t("project.links")}
@@ -231,7 +232,7 @@ export function ProjectDialog({
                 </dl>
               </TabsContent>
 
-              <TabsContent value="links" className="pt-4 pb-1 pe-3">
+              <TabsContent value="links" className="pt-4 pb-6 pe-3">
                 <div className="grid gap-2">
                   {project.links.map((link) => (
                     <Button
@@ -339,7 +340,7 @@ export function ResumeDialog({ open, onOpenChange }) {
             </TabsList>
 
             <div className="no-scrollbar max-h-[min(44vh,330px)] overflow-y-auto">
-              <TabsContent value="experience" className="pt-4 pb-1 pe-4">
+              <TabsContent value="experience" className="pt-4 pb-7 pe-4">
                 <ol className="ml-1 border-l border-border pl-5">
                   {experience.map((job) => (
                     <li key={job.company} className="relative pb-5 last:pb-0">
@@ -365,7 +366,7 @@ export function ResumeDialog({ open, onOpenChange }) {
                 </ol>
               </TabsContent>
 
-              <TabsContent value="education" className="pt-4 pb-1 pe-4">
+              <TabsContent value="education" className="pt-4 pb-6 pe-4">
                 <div className="grid gap-3">
                   {education.map((item) => (
                     <div
@@ -410,7 +411,7 @@ export function ResumeDialog({ open, onOpenChange }) {
                 </div>
               </TabsContent>
 
-              <TabsContent value="skills" className="pt-4 pb-1 pe-4">
+              <TabsContent value="skills" className="pt-4 pb-6 pe-4">
                 <div className="flex flex-wrap gap-1.5">
                   {skills.map((skill) => (
                     <Badge key={skill} variant="secondary">
@@ -446,14 +447,33 @@ export function ResumeDialog({ open, onOpenChange }) {
             <CopyIcon data-icon="inline-start" />
             {t("resume.copyEmail")}
           </Button>
-          <Button
-            size="sm"
-            nativeButton={false}
-            render={<a href={mailtoHref(t("resume.mailSubject"))} />}
-          >
-            {t("resume.requestPdf")}
-            <ArrowUpRightIcon data-icon="inline-end" />
-          </Button>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <Button
+              variant="outline"
+              size="sm"
+              nativeButton={false}
+              render={
+                <a
+                  href="/cv/CV.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                />
+              }
+            >
+              {t("resume.viewPdf")}
+              <ArrowUpRightIcon data-icon="inline-end" />
+            </Button>
+            <Button
+              size="sm"
+              nativeButton={false}
+              render={
+                <a href="/cv/CV.pdf" download="Younes-Amzil-CV.pdf" />
+              }
+            >
+              <DownloadIcon data-icon="inline-start" />
+              {t("resume.downloadPdf")}
+            </Button>
+          </div>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -697,7 +717,7 @@ export function LaunchpadDialog({ open, onOpenChange, onSelectApp }) {
               >
                 <DockTile
                   id={app.id}
-                  className="size-12 rounded-[13px] shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_7px_14px_-8px_rgba(17,26,45,0.5)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_7px_14px_-8px_rgba(0,0,0,0.7)]"
+                  className="size-14 rounded-[13px] shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_7px_14px_-8px_rgba(17,26,45,0.5)] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_7px_14px_-8px_rgba(0,0,0,0.7)]"
                 />
                 <span className="text-[12px] font-medium text-mac-ink/85">
                   {app.label}
