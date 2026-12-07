@@ -1,32 +1,49 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
-import gsap from "gsap";
-import { Draggable } from "gsap/Draggable";
-import { useGSAP } from "@gsap/react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 
 import { MenuBar } from "./menu-bar";
 import { StickyNote } from "./sticky-note";
 import { Headline } from "./headline";
 import { DesktopIcons } from "./desktop-icons";
 import { Dock } from "./dock";
-import {
-  AboutDialog,
-  ContactDialog,
-  LaunchpadDialog,
-  ProjectDialog,
-  ProjectsDialog,
-  ResumeDialog,
-  TrashDialog,
-} from "./dialogs";
-import { nowPlayingToast } from "./actions";
+import { copyEmail, nowPlayingToast } from "./actions";
 import { useLanguage } from "./i18n";
 
-gsap.registerPlugin(Draggable);
+const AboutDialog = dynamic(
+  () => import("./dialogs").then((module) => module.AboutDialog),
+  { ssr: false },
+);
+const ContactDialog = dynamic(
+  () => import("./dialogs").then((module) => module.ContactDialog),
+  { ssr: false },
+);
+const LaunchpadDialog = dynamic(
+  () => import("./dialogs").then((module) => module.LaunchpadDialog),
+  { ssr: false },
+);
+const ProjectDialog = dynamic(
+  () => import("./dialogs").then((module) => module.ProjectDialog),
+  { ssr: false },
+);
+const ProjectsDialog = dynamic(
+  () => import("./dialogs").then((module) => module.ProjectsDialog),
+  { ssr: false },
+);
+const ResumeDialog = dynamic(
+  () => import("./dialogs").then((module) => module.ResumeDialog),
+  { ssr: false },
+);
+const TrashDialog = dynamic(
+  () => import("./dialogs").then((module) => module.TrashDialog),
+  { ssr: false },
+);
 
 export function Desktop() {
   const rootRef = useRef(null);
   const noteRef = useRef(null);
+  const noteDragRef = useRef(null);
   const { t } = useLanguage();
 
   const [dialog, setDialog] = useState(null);
@@ -54,16 +71,16 @@ export function Desktop() {
 
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    gsap.to(note, {
-      keyframes: [
-        { rotation: -1.6, duration: 0.09 },
-        { rotation: 1.8, duration: 0.11 },
-        { rotation: -1.1, duration: 0.1 },
-        { rotation: 0.9, duration: 0.1 },
-        { rotation: 0, duration: 0.14 },
-      ],
-      ease: "power1.inOut",
-    });
+    note.classList.remove("note-nudge");
+    void note.offsetWidth;
+    note.classList.add("note-nudge");
+    note.addEventListener(
+      "animationend",
+      (event) => {
+        if (event.target === note) note.classList.remove("note-nudge");
+      },
+      { once: true },
+    );
   }, []);
 
   const handleAppClick = useCallback(
@@ -96,100 +113,154 @@ export function Desktop() {
     [nudgeNote, openDialog, t],
   );
 
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      if (!event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) {
+        return;
+      }
 
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const timeline = gsap.timeline({
-          defaults: { ease: "power3.out" },
-        });
+      const target = event.target;
+      if (target instanceof HTMLElement) {
+        if (target.isContentEditable) return;
+        const tag = target.tagName;
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") {
+          return;
+        }
+      }
 
-        timeline
-          .from("[data-anim='menubar']", {
-            yPercent: -110,
-            duration: 0.55,
-          })
-          .from(
-            "[data-anim='sticky']",
-            {
-              opacity: 0,
-              scale: 0.94,
-              rotation: -2.5,
-              duration: 0.6,
-              ease: "back.out(1.25)",
-            },
-            "-=0.28",
-          )
-          .from(
-            "[data-anim='desktop-icon']",
-            {
-              opacity: 0,
-              y: 16,
-              duration: 0.45,
-              stagger: 0.055,
-            },
-            "-=0.38",
-          )
-          .from(
-            "[data-anim='headline-line']",
-            {
-              yPercent: 120,
-              duration: 0.75,
-              stagger: 0.12,
-              ease: "power4.out",
-            },
-            "-=0.5",
-          )
-          .from(
-            "[data-anim='dock']",
-            {
-              opacity: 0,
-              y: 70,
-              duration: 0.55,
-            },
-            "-=0.35",
-          )
-          .from(
-            "[data-anim='dock-app']",
-            {
-              opacity: 0,
-              y: 14,
-              duration: 0.35,
-              stagger: 0.03,
-            },
-            "-=0.32",
-          );
+      const key = event.key.toLowerCase();
 
-        return () => timeline.kill();
-      });
+      if (key === "p") {
+        event.preventDefault();
+        openDialog("projects");
+        return;
+      }
 
-      mm.add("(min-width: 768px)", () => {
-        const note = noteRef.current;
-        if (!note) return undefined;
+      if (key === "r") {
+        event.preventDefault();
+        openDialog("resume");
+        return;
+      }
 
-        const draggables = Draggable.create(note, {
-          type: "x,y",
-          bounds: rootRef.current,
-          cursor: "grab",
-          activeCursor: "grabbing",
-          dragClickables: false,
-          zIndexBoost: true,
-          onPress() {
-            gsap.to(note, { scale: 1.012, duration: 0.16, ease: "power2.out" });
-          },
-          onRelease() {
-            gsap.to(note, { scale: 1, duration: 0.22, ease: "power3.out" });
-          },
-        });
+      if (key === "k") {
+        event.preventDefault();
+        openDialog("contact");
+        return;
+      }
 
-        return () => draggables.forEach((instance) => instance.kill());
-      });
+      if (key === "c") {
+        if (window.getSelection()?.toString()) return;
+        event.preventDefault();
+        copyEmail(t);
+        return;
+      }
 
-      return () => mm.revert();
-    },
-    { scope: rootRef },
-  );
+      if (event.code === "Space") {
+        event.preventDefault();
+        openDialog("launchpad");
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [openDialog, t]);
+
+  const handleNotePointerDown = useCallback((event) => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    if (!window.matchMedia("(min-width: 768px)").matches) return;
+    if (event.target.closest("button, a, input, label, [role='checkbox']")) {
+      return;
+    }
+
+    const note = noteRef.current;
+    const root = rootRef.current;
+    if (!note || !root) return;
+
+    const rootRect = root.getBoundingClientRect();
+    const noteRect = note.getBoundingClientRect();
+    const computedTransform = window.getComputedStyle(note).transform;
+    const matrix =
+      computedTransform === "none"
+        ? new DOMMatrixReadOnly()
+        : new DOMMatrixReadOnly(computedTransform);
+    const visualLeft = noteRect.left - rootRect.left;
+    const visualTop = noteRect.top - rootRect.top;
+
+    noteDragRef.current = {
+      pointerId: event.pointerId,
+      note,
+      startX: event.clientX,
+      startY: event.clientY,
+      originX: matrix.m41,
+      originY: matrix.m42,
+      minDeltaX: -visualLeft,
+      maxDeltaX: Math.max(0, rootRect.width - noteRect.width - visualLeft),
+      minDeltaY: -visualTop,
+      maxDeltaY: Math.max(0, rootRect.height - noteRect.height - visualTop),
+      moved: false,
+      lastX: matrix.m41,
+      lastY: matrix.m42,
+    };
+
+    try {
+      note.setPointerCapture(event.pointerId);
+    } catch {
+      // Pointer capture is best-effort.
+    }
+  }, []);
+
+  const handleNotePointerMove = useCallback((event) => {
+    const drag = noteDragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+
+    const deltaX = event.clientX - drag.startX;
+    const deltaY = event.clientY - drag.startY;
+
+    if (!drag.moved && Math.hypot(deltaX, deltaY) < 4) return;
+
+    if (!drag.moved) {
+      drag.moved = true;
+      drag.note.dataset.dragging = "true";
+    }
+
+    event.preventDefault();
+
+    const nextX =
+      drag.originX +
+      Math.min(Math.max(deltaX, drag.minDeltaX), drag.maxDeltaX);
+    const nextY =
+      drag.originY +
+      Math.min(Math.max(deltaY, drag.minDeltaY), drag.maxDeltaY);
+
+    drag.lastX = nextX;
+    drag.lastY = nextY;
+
+    const scale = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? ""
+      : " scale(1.012)";
+
+    drag.note.style.transform = `translate3d(${nextX}px, ${nextY}px, 0)${scale}`;
+  }, []);
+
+  const finishNoteDrag = useCallback((event) => {
+    const drag = noteDragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+
+    noteDragRef.current = null;
+    delete drag.note.dataset.dragging;
+
+    try {
+      if (drag.note.hasPointerCapture(event.pointerId)) {
+        drag.note.releasePointerCapture(event.pointerId);
+      }
+    } catch {
+      // The pointer may already be gone.
+    }
+
+    if (drag.moved) {
+      drag.note.style.transform = `translate3d(${drag.lastX}px, ${drag.lastY}px, 0)`;
+    }
+  }, []);
 
   return (
     <div
@@ -209,7 +280,11 @@ export function Desktop() {
       <main className="relative z-10 flex flex-1 flex-col pb-28 md:block md:pb-0">
         <div
           ref={noteRef}
-          className="relative z-20 mx-auto mt-5 w-[min(92vw,342px)] md:absolute md:top-5 md:left-6 md:mx-0 md:mt-0 md:w-[320px] md:touch-none md:cursor-grab md:active:cursor-grabbing"
+          onPointerDown={handleNotePointerDown}
+          onPointerMove={handleNotePointerMove}
+          onPointerUp={finishNoteDrag}
+          onPointerCancel={finishNoteDrag}
+          className="relative z-20 mx-auto mt-5 w-[min(92vw,342px)] data-[dragging=true]:cursor-grabbing md:absolute md:top-5 md:left-6 md:mx-0 md:mt-0 md:w-[320px] md:touch-none md:cursor-grab md:active:cursor-grabbing"
         >
           <StickyNote />
         </div>
@@ -224,30 +299,39 @@ export function Desktop() {
 
       <Dock onAppClick={handleAppClick} />
 
-      <AboutDialog open={dialog?.type === "about"} onOpenChange={closeDialog} />
-      <ProjectDialog
-        open={dialog?.type === "project"}
-        projectId={dialog?.type === "project" ? dialog.projectId : null}
-        onOpenChange={closeDialog}
-        onOpenProject={openProject}
-        onBrowseProjects={() => openDialog("projects")}
-      />
-      <ResumeDialog open={dialog?.type === "resume"} onOpenChange={closeDialog} />
-      <ContactDialog
-        open={dialog?.type === "contact"}
-        onOpenChange={closeDialog}
-      />
-      <ProjectsDialog
-        open={dialog?.type === "projects"}
-        onOpenChange={closeDialog}
-        onOpenProject={openProject}
-      />
-      <LaunchpadDialog
-        open={dialog?.type === "launchpad"}
-        onOpenChange={closeDialog}
-        onSelectApp={handleAppClick}
-      />
-      <TrashDialog open={trashOpen} onOpenChange={setTrashOpen} />
+      {dialog?.type === "about" ? (
+        <AboutDialog open onOpenChange={closeDialog} />
+      ) : null}
+      {dialog?.type === "project" ? (
+        <ProjectDialog
+          open
+          projectId={dialog.projectId}
+          onOpenChange={closeDialog}
+          onOpenProject={openProject}
+          onBrowseProjects={() => openDialog("projects")}
+        />
+      ) : null}
+      {dialog?.type === "resume" ? (
+        <ResumeDialog open onOpenChange={closeDialog} />
+      ) : null}
+      {dialog?.type === "contact" ? (
+        <ContactDialog open onOpenChange={closeDialog} />
+      ) : null}
+      {dialog?.type === "projects" ? (
+        <ProjectsDialog
+          open
+          onOpenChange={closeDialog}
+          onOpenProject={openProject}
+        />
+      ) : null}
+      {dialog?.type === "launchpad" ? (
+        <LaunchpadDialog
+          open
+          onOpenChange={closeDialog}
+          onSelectApp={handleAppClick}
+        />
+      ) : null}
+      {trashOpen ? <TrashDialog open onOpenChange={setTrashOpen} /> : null}
     </div>
   );
 }

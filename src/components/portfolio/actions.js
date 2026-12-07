@@ -43,9 +43,3 @@ export function nowPlayingToast(t) {
     duration: 3200,
   });
 }
-
-export function nudgePhotoToast(t) {
-  toast.info(t("actions.photoTitle"), {
-    description: t("actions.photoDescription"),
-  });
-}

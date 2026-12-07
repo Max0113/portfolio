@@ -7,6 +7,7 @@ export const dictionaries = {
     },
     menu: {
       desktopLabel: "Desktop menu bar",
+      appMenuLabel: "Application menus",
       appleLabel: "Apple menu",
       macName: "{name}’s Mac",
       portfolioName: "{name}’s Portfolio",
@@ -145,6 +146,7 @@ export const dictionaries = {
     },
     menu: {
       desktopLabel: "Barre de menus du bureau",
+      appMenuLabel: "Menus de l’application",
       appleLabel: "Menu Apple",
       macName: "Mac de {name}",
       portfolioName: "Portfolio de {name}",

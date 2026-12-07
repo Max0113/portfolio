@@ -43,6 +43,7 @@ function readStoredPositions() {
 function DesktopIcon({
   id,
   label,
+  index = 0,
   children,
   onActivate,
   onClick,
@@ -69,7 +70,11 @@ function DesktopIcon({
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerCancel}
       onDragStart={(event) => event.preventDefault()}
-      style={{ "--icon-x": `${x}%`, "--icon-y": `${y}%` }}
+      style={{
+        "--icon-x": `${x}%`,
+        "--icon-y": `${y}%`,
+        "--anim-index": index,
+      }}
       className={cn(
         "group flex w-[104px] shrink-0 flex-col items-center gap-1 rounded-xl p-1 text-center outline-none transition-colors select-none sm:w-[124px]",
         "hover:bg-black/[0.035] focus-visible:bg-white/70 focus-visible:ring-3 focus-visible:ring-mac-blue/35",
@@ -387,7 +392,7 @@ export function DesktopIcons({
       y: 55.5,
       onActivate: onOpenAbout,
       art: (
-        <FolderArt className="h-[46px] w-auto" alt={t("common.folder")} />
+        <FolderArt className="h-[46px] w-auto" alt="" />
       ),
     },
     {
@@ -398,7 +403,7 @@ export function DesktopIcons({
       y: 7.4,
       onActivate: () => onOpenProject(byId.huddle),
       art: (
-        <FolderArt className="h-[46px] w-auto" alt={t("common.folder")} />
+        <FolderArt className="h-[46px] w-auto" alt="" />
       ),
     },
     {
@@ -409,7 +414,7 @@ export function DesktopIcons({
       y: 19.5,
       onActivate: () => onOpenProject(byId.school),
       art: (
-        <FolderArt className="h-[46px] w-auto" alt={t("common.folder")} />
+        <FolderArt className="h-[46px] w-auto" alt="" />
       ),
     },
     {
@@ -420,7 +425,7 @@ export function DesktopIcons({
       y: 37,
       onActivate: () => onOpenProject(byId.videoeditor),
       art: (
-        <FolderArt className="h-[46px] w-auto" alt={t("common.folder")} />
+        <FolderArt className="h-[46px] w-auto" alt="" />
       ),
     },
     {
@@ -431,7 +436,7 @@ export function DesktopIcons({
       y: 62.5,
       onActivate: () => onOpenProject(byId.gamingboi),
       art: (
-        <FolderArt className="h-[46px] w-auto" alt={t("common.folder")} />
+        <FolderArt className="h-[46px] w-auto" alt="" />
       ),
     },
     {
@@ -441,7 +446,7 @@ export function DesktopIcons({
       x: 1.5,
       y: 56.5,
       onActivate: onTrash,
-      art: <TrashArt className="h-[50px] w-auto opacity-90" />,
+      art: <TrashArt className="h-[50px] w-auto opacity-90" alt="" />,
     },
   ];
 
@@ -450,11 +455,12 @@ export function DesktopIcons({
       ref={layerRef}
       className="relative mt-10 flex flex-wrap justify-center gap-x-1 gap-y-5 px-4 pb-2 sm:mt-14 sm:gap-x-3 md:pointer-events-none md:absolute md:inset-0 md:z-10 md:mt-0 md:block md:p-0"
     >
-      {items.map((item) => (
+      {items.map((item, index) => (
         <DesktopIcon
           key={item.id}
           id={item.id}
           label={item.label}
+          index={index}
           side={item.side}
           x={item.x}
           y={item.y}

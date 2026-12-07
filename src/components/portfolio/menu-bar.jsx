@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useSyncExternalStore, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import {
   BatteryFullIcon,
@@ -17,8 +17,18 @@ import {
 
 import { cn } from "cn";
 import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuShortcut,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
   Menubar,
-  MenubarCheckboxItem,
   MenubarContent,
   MenubarGroup,
   MenubarItem,
@@ -33,59 +43,34 @@ import { useLanguage } from "./i18n";
 import { AppleGlyph } from "./macos-art";
 import { LanguageMenu, ThemeMenu } from "./preferences";
 
-let clockNow = null;
-let clockTimer = null;
-const clockListeners = new Set();
+function MenuBarClock() {
+  const { language } = useLanguage();
+  const [now, setNow] = useState(null);
 
-function subscribeClock(listener) {
-  clockListeners.add(listener);
+  useEffect(() => {
+    let timer = null;
 
-  if (clockTimer === null) {
-    clockNow = Date.now();
-    clockTimer = window.setInterval(() => {
-      clockNow = Date.now();
-      clockListeners.forEach((notify) => notify());
-    }, 1000);
-  }
+    const schedule = () => {
+      window.clearTimeout(timer);
+      setNow(Date.now());
 
-  return () => {
-    clockListeners.delete(listener);
-    if (clockListeners.size === 0) {
-      window.clearInterval(clockTimer);
-      clockTimer = null;
-    }
-  };
-}
+      const delay = 60_000 - (Date.now() % 60_000) + 25;
+      timer = window.setTimeout(schedule, delay);
+    };
 
-function getClockSnapshot() {
-  return clockNow;
-}
+    schedule();
 
-function getClockServerSnapshot() {
-  return null;
-}
+    const handleVisibility = () => {
+      if (!document.hidden) schedule();
+    };
 
-function useClock() {
-  return useSyncExternalStore(
-    subscribeClock,
-    getClockSnapshot,
-    getClockServerSnapshot,
-  );
-}
+    document.addEventListener("visibilitychange", handleVisibility);
 
-const barButtonClass =
-  "inline-flex h-[22px] items-center rounded-[5px] px-2 text-[13px] font-normal leading-none text-mac-ink transition-colors hover:bg-black/[0.055] focus-visible:ring-2 focus-visible:ring-mac-blue/40 focus-visible:outline-none dark:hover:bg-white/10";
-
-const iconButtonClass =
-  "inline-flex size-6 items-center justify-center rounded-[5px] text-mac-ink/90 transition-colors hover:bg-black/[0.055] focus-visible:ring-2 focus-visible:ring-mac-blue/40 focus-visible:outline-none dark:hover:bg-white/10";
-
-export function MenuBar({ onOpen, onTrash }) {
-  const now = useClock();
-  const { language, t, content } = useLanguage();
-  const { profile } = content;
-  const [wifi, setWifi] = useState(true);
-  const [bluetooth, setBluetooth] = useState(true);
-  const [focus, setFocus] = useState(false);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", handleVisibility);
+    };
+  }, []);
 
   const formatters = useMemo(() => {
     const locale = language === "fr" ? "fr-FR" : "en-US";
@@ -104,14 +89,51 @@ export function MenuBar({ onOpen, onTrash }) {
   }, [language]);
 
   return (
+    <>
+      <span
+        className="ml-1 hidden text-[12.5px] font-normal whitespace-nowrap text-mac-ink/90 md:inline"
+        suppressHydrationWarning
+      >
+        {now ? formatters.date.format(now) : "\u00a0"}
+      </span>
+      <time
+        dateTime={now ? new Date(now).toISOString() : undefined}
+        className="ml-1 min-w-[52px] text-[12.5px] font-normal whitespace-nowrap tabular-nums text-mac-ink/90"
+        suppressHydrationWarning
+      >
+        {now ? formatters.time.format(now) : "\u00a0"}
+      </time>
+    </>
+  );
+}
+
+const barButtonClass =
+  "inline-flex h-[22px] items-center rounded-[5px] px-2 text-[13px] font-normal leading-none text-mac-ink transition-colors hover:bg-black/[0.055] focus-visible:ring-2 focus-visible:ring-mac-blue/40 focus-visible:outline-none dark:hover:bg-white/10";
+
+const iconButtonClass =
+  "inline-flex size-6 items-center justify-center rounded-[5px] text-mac-ink/90 transition-colors hover:bg-black/[0.055] focus-visible:ring-2 focus-visible:ring-mac-blue/40 focus-visible:outline-none dark:hover:bg-white/10";
+
+export function MenuBar({ onOpen, onTrash }) {
+  const { t, content } = useLanguage();
+  const { profile } = content;
+  const [wifi, setWifi] = useState(true);
+  const [bluetooth, setBluetooth] = useState(true);
+  const [focus, setFocus] = useState(false);
+
+  return (
     <header
       data-anim="menubar"
       className="relative z-40 border-b border-black/[0.07] bg-white/75 backdrop-blur-xl dark:border-white/10 dark:bg-[#14161c]/75"
     >
-      <Menubar
+      <div
+        role="toolbar"
         aria-label={t("menu.desktopLabel")}
-        className="h-7 w-full gap-0.5 rounded-none border-0 bg-transparent px-1.5 py-0 shadow-none"
+        className="flex h-7 w-full items-center gap-0.5 px-1.5"
       >
+        <Menubar
+          aria-label={t("menu.appMenuLabel")}
+          className="h-7 w-auto shrink-0 gap-0.5 rounded-none border-0 bg-transparent p-[3px] shadow-none"
+        >
         <MenubarMenu>
           <MenubarTrigger
             aria-label={t("menu.appleLabel")}
@@ -189,6 +211,7 @@ export function MenuBar({ onOpen, onTrash }) {
             </MenubarItem>
           </MenubarContent>
         </MenubarMenu>
+      </Menubar>
 
         <button
           type="button"
@@ -245,62 +268,51 @@ export function MenuBar({ onOpen, onTrash }) {
           >
             <SearchIcon className="size-[15px]" />
           </button>
-          <MenubarMenu>
-            <MenubarTrigger
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              type="button"
               aria-label={t("menu.controlCenter")}
-              className="rounded-[5px] px-1.5 py-[3px]"
+              className="inline-flex items-center justify-center rounded-[5px] px-1.5 py-[3px] text-mac-ink/90 transition-colors hover:bg-black/[0.055] focus-visible:ring-2 focus-visible:ring-mac-blue/40 focus-visible:outline-none dark:hover:bg-white/10"
             >
               <SlidersHorizontalIcon className="size-[15px]" />
-            </MenubarTrigger>
-            <MenubarContent align="end" className="w-56">
-              <MenubarGroup>
-                <MenubarLabel className="text-[13px] font-semibold">
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-56">
+              <DropdownMenuGroup>
+                <DropdownMenuLabel className="text-[13px] font-semibold">
                   {t("menu.controlCenter")}
-                </MenubarLabel>
-                <MenubarSeparator />
-                <MenubarCheckboxItem
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuCheckboxItem
                   checked={wifi}
-                  onCheckedChange={(checked) => setWifi(checked)}
+                  onCheckedChange={setWifi}
                 >
                   {t("menu.wifi")}
-                </MenubarCheckboxItem>
-                <MenubarCheckboxItem
+                </DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem
                   checked={bluetooth}
-                  onCheckedChange={(checked) => setBluetooth(checked)}
+                  onCheckedChange={setBluetooth}
                 >
                   {t("menu.bluetooth")}
-                </MenubarCheckboxItem>
-                <MenubarCheckboxItem
+                </DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem
                   checked={focus}
-                  onCheckedChange={(checked) => setFocus(checked)}
+                  onCheckedChange={setFocus}
                 >
                   {t("menu.doNotDisturb")}
-                </MenubarCheckboxItem>
-              </MenubarGroup>
-              <MenubarSeparator />
-              <MenubarItem onClick={() => onOpen("launchpad")}>
+                </DropdownMenuCheckboxItem>
+              </DropdownMenuGroup>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => onOpen("launchpad")}>
                 <SearchIcon className="text-muted-foreground" />
                 {t("menu.openLaunchpad")}
-                <MenubarShortcut>⌘Space</MenubarShortcut>
-              </MenubarItem>
-            </MenubarContent>
-          </MenubarMenu>
+                <DropdownMenuShortcut>⌘Space</DropdownMenuShortcut>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
 
-          <span
-            className="ml-1 hidden text-[12.5px] font-normal whitespace-nowrap text-mac-ink/90 md:inline"
-            suppressHydrationWarning
-          >
-            {now ? formatters.date.format(now) : "\u00a0"}
-          </span>
-          <time
-            dateTime={now ? new Date(now).toISOString() : undefined}
-            className="ml-1 min-w-[52px] text-[12.5px] font-normal whitespace-nowrap tabular-nums text-mac-ink/90"
-            suppressHydrationWarning
-          >
-            {now ? formatters.time.format(now) : "\u00a0"}
-          </time>
+          <MenuBarClock />
         </div>
-      </Menubar>
+      </div>
     </header>
   );
 }

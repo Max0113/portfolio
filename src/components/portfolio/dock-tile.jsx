@@ -7,7 +7,7 @@ const iconSrc = {
   mail: "/assets/App Icon 4.png",
   reminders: "/assets/App Icon 8.png",
   music: "/assets/App Icon 14.png",
-  projects: "/assets/custom-folder-icon.png",
+  projects: "/assets/custom-folder-icon-192.png",
   trash: "/assets/trashempty@2x.png",
 };
 

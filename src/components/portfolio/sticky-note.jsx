@@ -1,8 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { useGSAP } from "@gsap/react";
-import gsap from "gsap";
+import { useEffect, useRef, useState } from "react";
 
 import { cn } from "cn";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -25,26 +23,21 @@ function TodoRow({ item, onToggle }) {
   const labelRef = useRef(null);
   const isFirstRender = useRef(true);
 
-  useGSAP(
-    () => {
-      if (isFirstRender.current) {
-        isFirstRender.current = false;
-        return;
-      }
+  useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
 
-      gsap.fromTo(
-        labelRef.current,
-        { opacity: 0.45 },
-        {
-          opacity: 1,
-          duration: 0.24,
-          ease: "power2.out",
-          overwrite: true,
-        },
-      );
-    },
-    { dependencies: [item.done] },
-  );
+    const label = labelRef.current;
+    if (!label || typeof label.animate !== "function") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    label.animate([{ opacity: 0.45 }, { opacity: 1 }], {
+      duration: 240,
+      easing: "ease-out",
+    });
+  }, [item.done]);
 
   return (
     <Field

@@ -1,4 +1,4 @@
-import { Geist, Geist_Mono, Playfair_Display } from "next/font/google";
+import { Geist, Playfair_Display } from "next/font/google";
 import "./globals.css";
 
 import { Toaster } from "@/components/ui/sonner";
@@ -8,11 +8,6 @@ import { ThemeProvider } from "@/components/theme-provider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
   subsets: ["latin"],
 });
 
@@ -28,6 +23,18 @@ export const metadata = {
   title: "Younes Amzil — Software Development Student",
   description:
     "The macOS-inspired portfolio of Younes Amzil, a software development student at ESTA looking for a two-month end-of-studies internship.",
+  openGraph: {
+    title: "Younes Amzil — Software Development Student",
+    description:
+      "The macOS-inspired portfolio of Younes Amzil, a software development student at ESTA looking for a two-month end-of-studies internship.",
+    type: "website",
+  },
+  twitter: {
+    card: "summary",
+    title: "Younes Amzil — Software Development Student",
+    description:
+      "The macOS-inspired portfolio of Younes Amzil, a software development student at ESTA looking for a two-month end-of-studies internship.",
+  },
 };
 
 export const viewport = {
@@ -45,7 +52,7 @@ export default function RootLayout({ children }) {
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} ${playfair.variable}`}
+      className={`${geistSans.variable} ${playfair.variable}`}
     >
       <body className="min-h-svh bg-background font-sans text-foreground">
         <ThemeProvider>

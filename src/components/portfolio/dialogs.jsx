@@ -626,7 +626,7 @@ export function ProjectsDialog({ open, onOpenChange, onOpenProject }) {
                     <div className="flex items-start justify-between gap-2">
                       <FolderArt
                         className="h-9 w-auto"
-                        alt={t("common.folder")}
+                        alt=""
                       />
                       <span className="text-[10px] font-medium tracking-[0.08em] text-muted-foreground uppercase">
                         {project.number}
@@ -751,7 +751,7 @@ export function TrashDialog({ open, onOpenChange }) {
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogMedia className="bg-mac-sticky/60">
-            <TrashArt className="h-8 w-auto" />
+            <TrashArt className="h-8 w-auto" alt="" />
           </AlertDialogMedia>
           <AlertDialogTitle>{t("trash.title")}</AlertDialogTitle>
           <AlertDialogDescription>

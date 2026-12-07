@@ -1,8 +1,6 @@
 "use client";
 
-import { Fragment, useRef } from "react";
-import gsap from "gsap";
-import { useGSAP } from "@gsap/react";
+import { Fragment, useEffect, useRef } from "react";
 
 import { cn } from "cn";
 import {
@@ -18,89 +16,129 @@ export function Dock({ onAppClick }) {
   const dockRef = useRef(null);
   const appRefs = useRef([]);
 
-  useGSAP(
-    () => {
-      const media = gsap.matchMedia();
+  useEffect(() => {
+    const dock = dockRef.current;
+    if (!dock) return undefined;
 
-      media.add(
-        "(pointer: fine) and (prefers-reduced-motion: no-preference)",
-        () => {
-          const dock = dockRef.current;
-          const buttons = appRefs.current.filter(Boolean);
-          if (!dock || buttons.length === 0) return undefined;
+    const query = window.matchMedia(
+      "(pointer: fine) and (prefers-reduced-motion: no-preference)",
+    );
+    let dockLeft = 0;
+    let centers = [];
+    let frame = 0;
+    let latestEvent = null;
+    let resetTimer = 0;
 
-          const setters = buttons.map((button) => ({
-            button,
-            scaleX: gsap.quickTo(button, "scaleX", {
-              duration: 0.28,
-              ease: "power2.out",
-            }),
-            scaleY: gsap.quickTo(button, "scaleY", {
-              duration: 0.28,
-              ease: "power2.out",
-            }),
-            y: gsap.quickTo(button, "y", {
-              duration: 0.28,
-              ease: "power2.out",
-            }),
-          }));
+    const getButtons = () => appRefs.current.filter(Boolean);
 
-          const handleMove = (event) => {
-            const dockRect = dock.getBoundingClientRect();
-            const pointerX = event.clientX - dockRect.left;
-
-            setters.forEach(({ button, scaleX, scaleY, y }) => {
-              const center = button.offsetLeft + button.offsetWidth / 2;
-              const distance = Math.abs(pointerX - center);
-              const influence = Math.max(0, 1 - distance / 132);
-              const strength = influence * influence;
-
-              scaleX(1 + strength * 0.52);
-              scaleY(1 + strength * 0.52);
-              y(-strength * 16);
-            });
-          };
-
-          const handleLeave = () => {
-            setters.forEach(({ scaleX, scaleY, y }) => {
-              scaleX(1);
-              scaleY(1);
-              y(0);
-            });
-          };
-
-          dock.addEventListener("pointermove", handleMove);
-          dock.addEventListener("pointerleave", handleLeave);
-
-          return () => {
-            dock.removeEventListener("pointermove", handleMove);
-            dock.removeEventListener("pointerleave", handleLeave);
-            gsap.set(buttons, { scale: 1, y: 0 });
-          };
-        },
+    const measure = () => {
+      const buttons = getButtons();
+      dockLeft = dock.getBoundingClientRect().left;
+      centers = buttons.map(
+        (button) => button.offsetLeft + button.offsetWidth / 2,
       );
+    };
 
-      return () => media.revert();
-    },
-    { scope: dockRef },
-  );
+    const clearReset = () => {
+      window.clearTimeout(resetTimer);
+      getButtons().forEach((button) => {
+        button.style.removeProperty("transition");
+      });
+    };
+
+    const applyMagnification = () => {
+      frame = 0;
+      if (!latestEvent || centers.length === 0) return;
+
+      const pointerX = latestEvent.clientX - dockLeft;
+      getButtons().forEach((button, index) => {
+        const center = centers[index] ?? 0;
+        const distance = Math.abs(pointerX - center);
+        const influence = Math.max(0, 1 - distance / 132);
+        const strength = influence * influence;
+        const scale = 1 + strength * 0.52;
+
+        button.style.transform = `translate3d(0, ${-strength * 16}px, 0) scale(${scale})`;
+      });
+    };
+
+    const handleMove = (event) => {
+      if (!query.matches) return;
+
+      latestEvent = event;
+      if (frame === 0) {
+        frame = window.requestAnimationFrame(applyMagnification);
+      }
+    };
+
+    const handleEnter = () => {
+      clearReset();
+      measure();
+    };
+
+    const handleLeave = () => {
+      if (frame !== 0) {
+        window.cancelAnimationFrame(frame);
+        frame = 0;
+      }
+      latestEvent = null;
+      window.clearTimeout(resetTimer);
+
+      const buttons = getButtons();
+      buttons.forEach((button) => {
+        button.style.transition =
+          "transform 220ms cubic-bezier(0.22, 1, 0.36, 1)";
+        button.style.transform = "translate3d(0, 0, 0) scale(1)";
+      });
+
+      resetTimer = window.setTimeout(() => {
+        buttons.forEach((button) => {
+          button.style.removeProperty("transition");
+          button.style.removeProperty("transform");
+        });
+      }, 240);
+    };
+
+    dock.addEventListener("pointerenter", handleEnter);
+    dock.addEventListener("pointermove", handleMove);
+    dock.addEventListener("pointerleave", handleLeave);
+    window.addEventListener("resize", measure);
+
+    return () => {
+      dock.removeEventListener("pointerenter", handleEnter);
+      dock.removeEventListener("pointermove", handleMove);
+      dock.removeEventListener("pointerleave", handleLeave);
+      window.removeEventListener("resize", measure);
+      window.clearTimeout(resetTimer);
+      if (frame !== 0) window.cancelAnimationFrame(frame);
+      getButtons().forEach((button) => {
+        button.style.removeProperty("transition");
+        button.style.removeProperty("transform");
+      });
+    };
+  }, []);
 
   const handleClick = (app, index) => {
     const button = appRefs.current[index];
     const glyph = button?.querySelector("[data-dock-glyph]");
 
-    if (glyph) {
-      gsap.fromTo(
-        glyph,
-        { y: 0, scale: 1 },
+    if (
+      glyph &&
+      typeof glyph.animate === "function" &&
+      !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      glyph.animate(
+        [
+          { transform: "translateY(0) scale(1)" },
+          {
+            transform: "translateY(-5px) scale(1.1)",
+            offset: 0.5,
+          },
+          { transform: "translateY(0) scale(1)" },
+        ],
         {
-          y: -5,
-          scale: 1.1,
-          duration: 0.14,
-          yoyo: true,
-          repeat: 1,
-          ease: "power2.out",
-          clearProps: "transform",
+          duration: 280,
+          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
         },
       );
     }
@@ -128,12 +166,13 @@ export function Dock({ onAppClick }) {
                   type="button"
                   aria-label={app.label}
                   data-anim="dock-app"
+                  style={{ "--anim-index": index }}
                   onClick={() => handleClick(app, index)}
                   ref={(node) => {
                     appRefs.current[index] = node;
                   }}
                   className={cn(
-                    "group relative flex origin-bottom items-center justify-center rounded-[11px] outline-none",
+                    "group relative flex origin-bottom items-center justify-center rounded-[11px] outline-none will-change-transform",
                     "focus-visible:ring-3 focus-visible:ring-mac-blue/40",
                     !app.mobile && "hidden sm:flex",
                   )}

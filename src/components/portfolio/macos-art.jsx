@@ -24,7 +24,7 @@ export function AppleGlyph({ className, ...props }) {
 export function FolderArt({ className, alt = "Folder", ...props }) {
   return (
     <Image
-      src="/assets/custom-folder-icon.png"
+      src="/assets/custom-folder-icon-192.png"
       width={96}
       height={96}
       alt={alt}
