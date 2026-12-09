@@ -305,7 +305,7 @@ export function MenuBar({ onOpen, onTrash }) {
               <DropdownMenuItem onClick={() => onOpen("launchpad")}>
                 <SearchIcon className="text-muted-foreground" />
                 {t("menu.openLaunchpad")}
-                <DropdownMenuShortcut>⌘Space</DropdownMenuShortcut>
+                <DropdownMenuShortcut>⌘⇧L</DropdownMenuShortcut>
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

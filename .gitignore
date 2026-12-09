@@ -16,7 +16,6 @@
 skills-lock.json
 # testing
 /coverage
-
 # next.js
 /.next/
 /out/

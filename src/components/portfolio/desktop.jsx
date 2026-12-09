@@ -115,7 +115,7 @@ export function Desktop() {
 
   useEffect(() => {
     const handleKeyDown = (event) => {
-      if (!event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) {
+      if (!event.metaKey || event.ctrlKey || event.altKey) {
         return;
       }
 
@@ -129,6 +129,14 @@ export function Desktop() {
       }
 
       const key = event.key.toLowerCase();
+
+      if (event.shiftKey) {
+        if (key === "l") {
+          event.preventDefault();
+          openDialog("launchpad");
+        }
+        return;
+      }
 
       if (key === "p") {
         event.preventDefault();
@@ -152,12 +160,6 @@ export function Desktop() {
         if (window.getSelection()?.toString()) return;
         event.preventDefault();
         copyEmail(t);
-        return;
-      }
-
-      if (event.code === "Space") {
-        event.preventDefault();
-        openDialog("launchpad");
       }
     };
 
